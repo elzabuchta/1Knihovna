@@ -79,50 +79,50 @@ const BOOK_GENRES = [
   {
     id: "roman",
     name: "Román",
-    color: "#D32F2F", // Rich Red
-    textColor: "#FFFFFF",
+    color: "#dce8c6", // Rich Red
+    textColor: "#425149",
     description: "Rozsáhlý vyprávěcí příběh s propracovaným dějem a postavami."
   },
   {
     id: "detektivka",
     name: "Detektivka",
-    color: "#1976D2", // Rich Blue
-    textColor: "#FFFFFF",
+    color: "#dce6f5", // Rich Blue
+    textColor: "#425149",
     description: "Příběh o vyšetřování zločinu a hledání pachatele."
   },
   {
     id: "thriller",
     name: "Thriller a napětí",
-    color: "#E6B800", // Rich Warm Yellow
-    textColor: "#000000",
+    color: "#f4e7c7", // Rich Warm Yellow
+    textColor: "#425149",
     description: "Dramatické dílo s vysokou mírou napětí a nebezpečí."
   },
   {
     id: "scifi",
     name: "Sci-fi",
-    color: "#00838F", // Rich Teal/Cyan
-    textColor: "#FFFFFF",
+    color: "#d5ebe5", // Rich Teal/Cyan
+    textColor: "#425149",
     description: "Příběhy založené na vědeckých objevech, vesmíru nebo budoucích technologiích."
   },
   {
     id: "fantasy",
     name: "Fantasy",
-    color: "#7B1FA2", // Rich Purple
-    textColor: "#FFFFFF",
+    color: "#e6def3", // Rich Purple
+    textColor: "#425149",
     description: "Světy s prvky magie, nadpřirozena nebo mýtických bytostí."
   },
   {
     id: "horor",
     name: "Horor",
-    color: "#2E7D32", // Rich Green
-    textColor: "#FFFFFF",
+    color: "#e2e9d8", // Rich Green
+    textColor: "#425149",
     description: "Literatura budící strach, úzkost nebo napětí prostřednictvím temných motivů."
   },
   {
     id: "romantika",
     name: "Romantické knihy",
-    color: "#E91E63", // Rich Pink
-    textColor: "#FFFFFF",
+    color: "#f4dfe7", // Rich Pink
+    textColor: "#425149",
     description: "Důraz na milostné vztahy a citový vývoj postav."
   }
 ];
@@ -218,14 +218,13 @@ const TRANSLATIONS = {
     library_header: "Moje Knihovna",
     search_placeholder: "Hledat knihu dle názvu...",
     books_count_label: "knih",
-    copy_link_btn: "Kopírovat odkaz",
     recommended_header: "Doporučené knihy",
     recommended_card_title: "Vybraná doporučená literatura",
     recommended_card_desc: "Prohlédněte si výběr klasik, ohodnoťte je 1-5 hvězdičkami a přidejte svůj slovní komentář!",
     social_header: "Sledování & Přátelé",
     invite_card_title: "Pozvat přátele do aplikace",
     invite_card_desc: "Sdílejte odkaz na aplikaci se svými kolegy knihovníky a přáteli.",
-    invite_btn: "Pozvat přátele (Kopírovat odkaz)",
+    invite_btn: "Pozvat přátele",
     follow_card_title: "Doporučené knihovnické účty k sledování",
     follow_card_desc: "Sledujte ostatní čtenáře a inspirujte se jejich knihovnou.",
     settings_header: "Nastavení",
@@ -276,14 +275,13 @@ const TRANSLATIONS = {
     library_header: "Moja Biblioteka",
     search_placeholder: "Szukaj książki po tytule...",
     books_count_label: "książek",
-    copy_link_btn: "Kopiuj link",
     recommended_header: "Polecane książki",
     recommended_card_title: "Wybrana literatura polecana",
     recommended_card_desc: "Przejrzyj klasykę, oceń w skali 1-5 gwiazdek i dodaj komentarz!",
     social_header: "Obserwowani i Znajomi",
     invite_card_title: "Zaproś znajomych do aplikacji",
     invite_card_desc: "Udostępnij link do aplikacji bibliotekarzom i znajomym.",
-    invite_btn: "Zaproś znajomych (Kopiuj link)",
+    invite_btn: "Zaproś znajomych",
     follow_card_title: "Polecane konta biblioteczne",
     follow_card_desc: "Obserwuj innych czytelników i inspiruj się ich biblioteką.",
     settings_header: "Ustawienia",
@@ -334,14 +332,13 @@ const TRANSLATIONS = {
     library_header: "My Library",
     search_placeholder: "Search book by title...",
     books_count_label: "books",
-    copy_link_btn: "Copy link",
     recommended_header: "Recommended Books",
     recommended_card_title: "Curated Classics",
     recommended_card_desc: "Explore classics, rate them 1-5 stars, and leave a written review!",
     social_header: "Following & Friends",
     invite_card_title: "Invite friends to the app",
     invite_card_desc: "Share the app link with librarians and fellow readers.",
-    invite_btn: "Invite friends (Copy link)",
+    invite_btn: "Invite friends",
     follow_card_title: "Recommended Library Accounts",
     follow_card_desc: "Follow fellow readers and get inspired by their collection.",
     settings_header: "Settings",
@@ -483,7 +480,7 @@ const USER_PROFILES_DATABASE = [
     name: "Klára Nováková",
     handle: "@klara_reads",
     desc: "Milovnice české klasiky a poezie",
-    avatar: "👩",
+    avatar: "",
     library: [
       { title: "Babička", author: "Božena Němcová", year: "2018", publisher: "Albatros", cover: "https://upload.wikimedia.org/wikipedia/commons/2/23/Babicka_Nemcova_1862.jpg", rating: 5, review: "Nádherná srdcová záležitost!" },
       { title: "Máj", author: "Karel Hynek Mácha", year: "2015", publisher: "Odeon", cover: "https://upload.wikimedia.org/wikipedia/commons/e/e3/Karel_Hynek_M%C3%A1cha_Maj_1836.jpg", rating: 5, review: "Vrchol české romantiky." },
@@ -495,7 +492,7 @@ const USER_PROFILES_DATABASE = [
     name: "Martin Dvořák",
     handle: "@martind_knihy",
     desc: "Knihovník a sběratel scifi",
-    avatar: "👨‍💼",
+    avatar: "",
     library: [
       { title: "Farma zvířat", author: "George Orwell", year: "2015", publisher: "Odeon", cover: "https://upload.wikimedia.org/wikipedia/commons/7/7e/Animal_Farm_1st_edition.jpg", rating: 5, review: "Stále děsivě aktuální." },
       { title: "Krakatit", author: "Karel Čapek", year: "2019", publisher: "Vyšehrad", cover: "", rating: 4, review: "Napínavý román o nebezpečí vynálezu." },
@@ -507,7 +504,7 @@ const USER_PROFILES_DATABASE = [
     name: "Lucie Svobodová",
     handle: "@lucka_knihomolka",
     desc: "Čtu 50 knih ročně | Recenze a tipy",
-    avatar: "👩‍🦰",
+    avatar: "",
     library: [
       { title: "Malý princ", author: "Antoine de Saint-Exupéry", year: "2014", publisher: "Albatros", cover: "https://upload.wikimedia.org/wikipedia/commons/7/7d/The_Little_Prince_1943_edition_cover.jpg", rating: 5, review: "To podstatné je očím neviditelné." },
       { title: "Obraz Doriana Graye", author: "Oscar Wilde", year: "2019", publisher: "Leda", cover: "https://upload.wikimedia.org/wikipedia/commons/2/24/Picture_of_Dorian_Gray_1890.jpg", rating: 5, review: "Fascinující hluboký psychologický příběh." },
@@ -519,7 +516,7 @@ const USER_PROFILES_DATABASE = [
     name: "Jan Černý",
     handle: "@honza_ctu",
     desc: "Historie, filozofie a životopisy",
-    avatar: "🧔",
+    avatar: "",
     library: [
       { title: "Osudy dobrého vojáka Švejka", author: "Jaroslav Hašek", year: "2012", publisher: "Leda", cover: "", rating: 5, review: "Nesmrtelná česká satira!" },
       { title: "Proměna", author: "Franz Kafka", year: "2018", publisher: "Odeon", cover: "", rating: 4, review: "Absurdní klenot světové literatury." }
@@ -530,7 +527,7 @@ const USER_PROFILES_DATABASE = [
     name: "Tereza Procházková",
     handle: "@terka_lit",
     desc: "Studentka bohemistiky na UK",
-    avatar: "👩‍🎓",
+    avatar: "",
     library: [
       { title: "Krysař", author: "Viktor Dyk", year: "2017", publisher: "Městská knihovna v Praze", cover: "", rating: 5, review: "Úžasná baladická atmosféra." },
       { title: "Spalovač mrtvol", author: "Ladislav Fuks", year: "2021", publisher: "Odeon", cover: "", rating: 5, review: "Mistrovský psychologický horor." }
@@ -541,7 +538,7 @@ const USER_PROFILES_DATABASE = [
     name: "Petr Kučera",
     handle: "@petr_kucera_knihy",
     desc: "Vášnivý čtenář detektivek",
-    avatar: "👨",
+    avatar: "",
     library: [
       { title: "Pes baskervillský", author: "Arthur Conan Doyle", year: "2016", publisher: "Odeon", cover: "", rating: 5, review: "Nejlepší Sherlock Holmes!" },
       { title: "Vražda v Orient-expressu", author: "Agatha Christie", year: "2020", publisher: "Knižní klub", cover: "", rating: 5, review: "Geniální zápletka i rozuzlení." }
@@ -552,7 +549,7 @@ const USER_PROFILES_DATABASE = [
     name: "Michaela Veselá",
     handle: "@misa_knihy",
     desc: "Doporučení pro dlouhé večery",
-    avatar: "👱‍♀️",
+    avatar: "",
     library: [
       { title: "Jana Eyrová", author: "Charlotte Brontëová", year: "2018", publisher: "Odeon", cover: "", rating: 5, review: "Krásný romantický příběh." },
       { title: "Pýcha a předsudek", author: "Jane Austenová", year: "2019", publisher: "Leda", cover: "", rating: 5, review: "Nezapomenutelná klasika." }
@@ -563,7 +560,7 @@ const USER_PROFILES_DATABASE = [
     name: "Tomáš Mareš",
     handle: "@tomas_mares",
     desc: "Knihy o cestování a přírodě",
-    avatar: "👨‍🌾",
+    avatar: "",
     library: [
       { title: "Stařec a moře", author: "Ernest Hemingway", year: "2015", publisher: "Odeon", cover: "", rating: 5, review: "Síla lidského ducha a odhodlání." },
       { title: "Na cestě", author: "Jack Kerouac", year: "2017", publisher: "Argo", cover: "", rating: 4, review: "Kultovní bible beatníků." }
@@ -574,7 +571,7 @@ const USER_PROFILES_DATABASE = [
     name: "Veronika Horáková",
     handle: "@verca_books",
     desc: "Fantasy a dobrodružná literatura",
-    avatar: "👩‍🎨",
+    avatar: "",
     library: [
       { title: "Hobit", author: "J. R. R. Tolkien", year: "2018", publisher: "Argo", cover: "", rating: 5, review: "Začátek celého úžasného světa." },
       { title: "Pán prstenů: Společenstvo Prstenu", author: "J. R. R. Tolkien", year: "2019", publisher: "Argo", cover: "", rating: 5, review: "Absolutní vrchol fantasy zánru." }
@@ -585,7 +582,7 @@ const USER_PROFILES_DATABASE = [
     name: "David Pokorný",
     handle: "@david_knihovnik",
     desc: "Vedoucí krajské knihovny",
-    avatar: "👨‍🏫",
+    avatar: "",
     library: [
       { title: "Válka s Mloky", author: "Karel Čapek", year: "2018", publisher: "Vyšehrad", cover: "", rating: 5, review: "Nadčasové varování lidstvu." },
       { title: "Bílá nemoc", author: "Karel Čapek", year: "2020", publisher: "Artur", cover: "", rating: 5, review: "Strhující protiválečné drama." }
@@ -596,7 +593,7 @@ const USER_PROFILES_DATABASE = [
     name: "Barbora Šimková",
     handle: "@bara_reads",
     desc: "Miluji českou meziválečnou tvorbu",
-    avatar: "👩‍🦱",
+    avatar: "",
     library: [
       { title: "Bylo nás pět", author: "Karel Poláček", year: "2017", publisher: "Albatros", cover: "", rating: 5, review: "Úžasný humorný pohled na dětství." },
       { title: "Markéta Lazarová", author: "Vladislav Vančura", year: "2016", publisher: "Odeon", cover: "", rating: 4, review: "Krásný poetický jazyk." }
@@ -607,7 +604,7 @@ const USER_PROFILES_DATABASE = [
     name: "Filip Urban",
     handle: "@filip_urban_knihy",
     desc: "Recenzent a redaktor",
-    avatar: "👨‍💻",
+    avatar: "",
     library: [
       { title: "Zločin a trest", author: "Fjodor Michajlovič Dostojevskij", year: "2019", publisher: "Academia", cover: "", rating: 5, review: "Hluboká psychologická sonda." },
       { title: "Mistr a Markétka", author: "Michail Bulgakov", year: "2020", publisher: "Vyšehrad", cover: "", rating: 5, review: "Geniální magický realismus." }
@@ -618,7 +615,7 @@ const USER_PROFILES_DATABASE = [
     name: "Zuzana Králová",
     handle: "@zuzka_kralova",
     desc: "Milovnice historických románů",
-    avatar: "👩‍💼",
+    avatar: "",
     library: [
       { title: "Quo vadis", author: "Henryk Sienkiewicz", year: "2015", publisher: "Vyšehrad", cover: "", rating: 5, review: "Strhující obraz starověkého Říma." },
       { title: "Egypťan Sinuhet", author: "Mika Waltari", year: "2018", publisher: "Odeon", cover: "", rating: 5, review: "Jedna z nejlepších knih mého života." }
@@ -629,7 +626,7 @@ const USER_PROFILES_DATABASE = [
     name: "Jakub Beneš",
     handle: "@kuba_benes",
     desc: "Čtenář současné i klasické prózy",
-    avatar: "👨‍🎨",
+    avatar: "",
     library: [
       { title: "Ostře sledované vlaky", author: "Bohumil Hrabal", year: "2017", publisher: "Mladá fronta", cover: "", rating: 5, review: "Tragikomický příběh z války." },
       { title: "Obsluhoval jsem anglického krále", author: "Bohumil Hrabal", year: "2019", publisher: "Odeon", cover: "", rating: 5, review: "Krásná poetika Bohumila Hrabala." }
@@ -640,7 +637,7 @@ const USER_PROFILES_DATABASE = [
     name: "Simona Fialová",
     handle: "@simona_fialka",
     desc: "Učitelka češtiny na gymnáziu",
-    avatar: "👩‍🏫",
+    avatar: "",
     library: [
       { title: "Kytice", author: "Karel Jaromír Erben", year: "2020", publisher: "Albatros", cover: "", rating: 5, review: "Základ české poezie." },
       { title: "Romeo a Julie", author: "William Shakespeare", year: "2018", publisher: "Artur", cover: "", rating: 5, review: "Nesmrtelná tragédie lásky." }
@@ -651,7 +648,7 @@ const USER_PROFILES_DATABASE = [
     name: "Ondřej Jelínek",
     handle: "@ondra_jelinek",
     desc: "Sběratel starých tisků a prvotisku",
-    avatar: "👨‍🔬",
+    avatar: "",
     library: [
       { title: "Labyrint světa a ráj srdce", author: "Jan Amos Komenský", year: "2016", publisher: "Vyšehrad", cover: "", rating: 5, review: "Hluboké alegorické dílo." }
     ]
@@ -661,7 +658,7 @@ const USER_PROFILES_DATABASE = [
     name: "Eva Růžičková",
     handle: "@eva_ruzickova",
     desc: "Poezie, drama a esejistika",
-    avatar: "👩‍🌾",
+    avatar: "",
     library: [
       { title: "Slezské písně", author: "Petr Bezruč", year: "2015", publisher: "Odeon", cover: "", rating: 4, review: "Silný sociální náboj." }
     ]
@@ -671,7 +668,7 @@ const USER_PROFILES_DATABASE = [
     name: "Michal Sedláček",
     handle: "@michal_sedlacek",
     desc: "Sci-fi, postapo a komiksy",
-    avatar: "👨‍🚀",
+    avatar: "",
     library: [
       { title: "Marťan", author: "Andy Weir", year: "2018", publisher: "Knižní klub", cover: "", rating: 5, review: "Skvěle promyšlené sci-fi survival." }
     ]
@@ -681,7 +678,7 @@ const USER_PROFILES_DATABASE = [
     name: "Adéla Holubová",
     handle: "@adela_holubova",
     desc: "Knihy pro děti a mládež",
-    avatar: "👩‍⚕️",
+    avatar: "",
     library: [
       { title: "Povídky z jedné a druhé kapsy", author: "Karel Čapek", year: "2019", publisher: "Leda", cover: "", rating: 5, review: "Báječné detektivní povídky." }
     ]
@@ -691,7 +688,7 @@ const USER_PROFILES_DATABASE = [
     name: "Václav Kolář",
     handle: "@vaclav_kolar",
     desc: "Filozofie a antická literatura",
-    avatar: "👨‍🦳",
+    avatar: "",
     library: [
       { title: "Hovory k sobě", author: "Marcus Aurelius", year: "2020", publisher: "Antická knihovna", cover: "", rating: 5, review: "Stojické moudro pro každý den." }
     ]
@@ -1465,20 +1462,20 @@ function showBookResultModal(book) {
     warningElem.classList.remove('hidden');
     actionsElem.innerHTML = `
       <button class="chunky-btn primary-btn" onclick="saveCurrentBook(true)">
-        ➕ Duplikovat
+        <svg class="svg-icon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 5v14M5 12h14"/></svg> Duplikovat
       </button>
       <button class="chunky-btn outline-btn" onclick="discardCurrentBook()">
-        🗑️ Zahodit
+        <svg class="svg-icon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m3 3v7m6-7v7"/></svg> Zahodit
       </button>
     `;
   } else {
     warningElem.classList.add('hidden');
     actionsElem.innerHTML = `
       <button class="chunky-btn primary-btn" onclick="saveCurrentBook(false)">
-        📥 Přidat do knihovny
+        <svg class="svg-icon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m-5-5 5 5 5-5M5 20h14"/></svg> Přidat do knihovny
       </button>
       <button class="chunky-btn outline-btn" onclick="discardCurrentBook()">
-        🗑️ Zahodit
+        <svg class="svg-icon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m3 3v7m6-7v7"/></svg> Zahodit
       </button>
     `;
   }
@@ -1529,33 +1526,139 @@ function setActiveLibraryId(libId) {
   localStorage.setItem(STORAGE_KEY_ACTIVE_LIB, libId);
 }
 
+let selectedLibraryIcon = "folder";
+let selectedLibraryImage = "";
+let editingLibraryId = null;
+
+function renderLibraryPresetIcon(icon) {
+  const paths = {
+    folder: '<path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M3 6h7l2 2h9v11H3z"/>',
+    book: '<path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M5 3.5h13a2 2 0 0 1 2 2v15H7a2 2 0 0 1-2-2zM5 18.5a2 2 0 0 1 2-2h13M9 7h7"/>',
+    star: '<path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"/>',
+    leaf: '<path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M20 4c-9 0-14 3.4-14 10a6 6 0 0 0 6 6c6.6 0 8-7 8-16ZM4 21l9-9"/>'
+  };
+  return '<svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">' + (paths[icon] || paths.folder) + '</svg>';
+}
+
+function updateLibraryIconGallery() {
+  document.querySelectorAll(".library-icon-choice").forEach(button => {
+    button.classList.toggle("is-selected", button.dataset.libraryIcon === selectedLibraryIcon);
+  });
+  const preview = document.getElementById("library-image-preview");
+  if (!preview) return;
+  preview.innerHTML = selectedLibraryImage
+    ? '<img src="' + escapeHtml(selectedLibraryImage) + '" alt="Náhled obrázku knihovny">'
+    : '<span class="library-preview-icon">' + renderLibraryPresetIcon(selectedLibraryIcon) + '</span><span>' + (editingLibraryId ? "Aktuální ikona" : "Náhled ikony") + '</span>';
+}
+
+function selectLibraryIcon(icon) {
+  selectedLibraryIcon = ["folder", "book", "star", "leaf"].includes(icon) ? icon : "folder";
+  selectedLibraryImage = "";
+  const fileInput = document.getElementById("library-image-file");
+  if (fileInput) fileInput.value = "";
+  updateLibraryIconGallery();
+}
+
+function handleLibraryImageSelection(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  if (!file.type.startsWith("image/")) {
+    alert("Vyberte prosím obrázek.");
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = loadEvent => {
+    const image = new Image();
+    image.onload = () => {
+      const maxSide = 320;
+      const ratio = Math.min(1, maxSide / Math.max(image.width, image.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(image.width * ratio));
+      canvas.height = Math.max(1, Math.round(image.height * ratio));
+      const context = canvas.getContext("2d");
+      context.fillStyle = "#f7f4e9";
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      selectedLibraryImage = canvas.toDataURL("image/jpeg", 0.82);
+      updateLibraryIconGallery();
+    };
+    image.onerror = () => alert("Obrázek se nepodařilo načíst.");
+    image.src = loadEvent.target.result;
+  };
+  reader.onerror = () => alert("Soubor se nepodařilo načíst.");
+  reader.readAsDataURL(file);
+}
+
+function resetLibraryEditor() {
+  editingLibraryId = null;
+  selectedLibraryIcon = "folder";
+  selectedLibraryImage = "";
+  const input = document.getElementById("new-library-name-input");
+  const fileInput = document.getElementById("library-image-file");
+  const title = document.getElementById("library-modal-title");
+  const saveLabel = document.getElementById("library-save-label");
+  if (input) input.value = "";
+  if (fileInput) fileInput.value = "";
+  if (title) title.textContent = "Vytvořit novou knihovnu";
+  if (saveLabel) saveLabel.textContent = "Vytvořit knihovnu";
+  updateLibraryIconGallery();
+}
+
 function openCreateLibraryModal() {
-  const modal = document.getElementById('modal-create-library');
-  const input = document.getElementById('new-library-name-input');
-  if (input) input.value = '';
-  if (modal) modal.classList.remove('hidden');
+  resetLibraryEditor();
+  const modal = document.getElementById("modal-create-library");
+  if (modal) modal.classList.remove("hidden");
+}
+
+function openEditLibraryModal(libId, event) {
+  if (event) event.stopPropagation();
+  const library = getStoredLibraries().find(item => item.id === libId);
+  if (!library) return;
+  editingLibraryId = libId;
+  selectedLibraryIcon = ["folder", "book", "star", "leaf"].includes(library.icon) ? library.icon : "folder";
+  selectedLibraryImage = library.image || "";
+  const input = document.getElementById("new-library-name-input");
+  const fileInput = document.getElementById("library-image-file");
+  const title = document.getElementById("library-modal-title");
+  const saveLabel = document.getElementById("library-save-label");
+  if (input) input.value = library.name;
+  if (fileInput) fileInput.value = "";
+  if (title) title.textContent = "Upravit knihovnu";
+  if (saveLabel) saveLabel.textContent = "Uložit změny";
+  updateLibraryIconGallery();
+  const modal = document.getElementById("modal-create-library");
+  if (modal) modal.classList.remove("hidden");
 }
 
 function closeCreateLibraryModal() {
-  const modal = document.getElementById('modal-create-library');
-  if (modal) modal.classList.add('hidden');
+  const modal = document.getElementById("modal-create-library");
+  if (modal) modal.classList.add("hidden");
+  resetLibraryEditor();
 }
 
 function handleCreateLibrarySubmit(event) {
   event.preventDefault();
-  const input = document.getElementById('new-library-name-input');
-  const name = input ? input.value.trim() : '';
+  const input = document.getElementById("new-library-name-input");
+  const name = input ? input.value.trim() : "";
   if (!name) return;
-
-  const libs = getStoredLibraries();
-  const newLib = {
-    id: 'lib_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
-    name: name,
-    createdAt: new Date().toISOString()
-  };
-  libs.push(newLib);
-  saveStoredLibraries(libs);
-
+  const libraries = getStoredLibraries();
+  if (editingLibraryId) {
+    const library = libraries.find(item => item.id === editingLibraryId);
+    if (!library) return;
+    library.name = name;
+    library.icon = selectedLibraryIcon;
+    library.image = selectedLibraryImage;
+    library.modifiedAt = new Date().toISOString();
+  } else {
+    libraries.push({
+      id: "lib_" + Date.now() + "_" + Math.random().toString(36).substr(2, 5),
+      name,
+      icon: selectedLibraryIcon,
+      image: selectedLibraryImage,
+      createdAt: new Date().toISOString()
+    });
+  }
+  saveStoredLibraries(libraries);
   closeCreateLibraryModal();
   renderLibrarySelector();
 }
@@ -1581,14 +1684,20 @@ function renderLibrarySelector() {
       return libIds.includes(lib.id);
     });
 
+    const iconKey = ["folder", "book", "star", "leaf"].includes(lib.icon) ? lib.icon : "folder";
+    const libraryVisual = lib.image
+      ? '<div class="library-card-icon library-photo-icon"><img src="' + escapeHtml(lib.image) + '" alt="" loading="lazy"></div>'
+      : '<div class="library-card-icon library-folder-art icon-' + iconKey + '" aria-hidden="true"><span class="folder-book folder-book-one"></span><span class="folder-book folder-book-two"></span><span class="folder-book folder-book-three"></span><span class="library-icon-stamp">' + renderLibraryPresetIcon(iconKey) + '</span><svg class="folder-front" viewBox="0 0 120 88"><path d="M7 26h42l9 10h47a7 7 0 0 1 7 7v35a7 7 0 0 1-7 7H15a8 8 0 0 1-8-8V26Z" fill="currentColor"/><path d="m9 45 7-6h91l-8 36H13L9 45Z" fill="rgba(255,255,255,.28)"/></svg></div>';
+
     html += `
       <div class="library-card-item" onclick="openSpecificLibrary('${lib.id}')">
-        <div class="library-card-icon">📚</div>
+        ${libraryVisual}
         <div class="library-card-info">
           <h3 class="library-card-title">${escapeHtml(lib.name)}</h3>
           <span class="library-card-count">${formatBookCount(libBooks.length, getCurrentLang())}</span>
+          <button class="library-edit-btn" type="button" onclick="openEditLibraryModal('${lib.id}', event)" title="Upravit vzhled knihovny" aria-label="Upravit vzhled knihovny"><svg class="svg-icon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm8 4 1.5 1.2-1.5 2.6-1.8-.5a7 7 0 0 1-1.5.9l-.3 1.9h-3l-.3-1.9a7 7 0 0 1-1.5-.9l-1.8.5-1.5-2.6L8 12l-1.5-1.2L8 8.2l1.8.5a7 7 0 0 1 1.5-.9l.3-1.9h3l.3 1.9a7 7 0 0 1 1.5.9l1.8-.5 1.5 2.6L20 12Z"/></svg></button>
         </div>
-        <div class="library-card-arrow">➔</div>
+        <div class="library-card-arrow" aria-hidden="true"><svg class="svg-icon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/></svg></div>
       </div>
     `;
   });
@@ -1799,9 +1908,9 @@ function saveBookLibrariesSelection() {
 
 function deleteBookById(bookId) {
   if (confirm("Opravdu chcete tuto knihu odebrat z knihovny?")) {
-    let books = getStoredBooks();
-    books = books.filter(b => b.id !== bookId);
+    const books = getStoredBooks().filter(book => book.id !== bookId);
     saveStoredBooks(books);
+    kbCloseBook();
     renderLibrary();
   }
 }
@@ -2050,8 +2159,8 @@ function renderLibrary() {
             </span>
             ${isManualSort ? `
               <div style="display: inline-flex; gap: 2px; margin-left: 4px;">
-                <button class="manual-reorder-btn" onclick="moveBookInLibrary('${book.id}', -1, event)" title="Posunout nahoru">⬆️</button>
-                <button class="manual-reorder-btn" onclick="moveBookInLibrary('${book.id}', 1, event)" title="Posunout dolů">⬇️</button>
+                <button class="manual-reorder-btn" onclick="moveBookInLibrary('${book.id}', -1, event)" title="Posunout nahoru"><svg class="svg-icon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M12 19V5m-6 6 6-6 6 6"/></svg></button>
+                <button class="manual-reorder-btn" onclick="moveBookInLibrary('${book.id}', 1, event)" title="Posunout dolů"><svg class="svg-icon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M12 5v14m6-6-6 6-6-6"/></svg></button>
               </div>
             ` : ''}
           </div>
@@ -2059,10 +2168,10 @@ function renderLibrary() {
         </div>
         <div class="book-actions-col">
           <button class="fav-heart-btn ${isFav ? 'is-favorite' : ''}" onclick="toggleBookFavorite('${book.id}', event)" title="${isFav ? 'Odebrat z oblíbených' : 'Přidat do oblíbených'}">
-            ${isFav ? '❤️' : '🤍'}
+            ${isFav ? '<svg class="svg-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M12 21s-7.2-4.5-9.4-9C.2 7.1 2.5 3.8 6.2 3.8c2.2 0 3.8 1.3 4.8 2.7 1-1.4 2.6-2.7 4.8-2.7 3.7 0 6 3.3 3.6 8.2C19.2 16.5 12 21 12 21Z"/></svg>' : '<svg class="svg-icon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M12 21s-7.2-4.5-9.4-9C.2 7.1 2.5 3.8 6.2 3.8c2.2 0 3.8 1.3 4.8 2.7-1-1.4-2.6-2.7-4.8-2.7-3.7 0-6 3.3-3.6 8.2C4.8 16.5 12 21 12 21Z"/></svg>'}
           </button>
           <button class="manage-libs-btn" onclick="openManageLibrariesModal('${book.id}', event)" title="Zařadit do knihoven">
-            📚
+            <svg class="svg-icon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M3 5.5h8l2 2h8v11H3zM7 11h10M7 14h7"/></svg>
           </button>
           <button class="share-book-btn" onclick="shareBookWithFriend('${book.id}')" title="Poslat knihu příteli">
             <svg class="svg-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/></svg>
@@ -2150,45 +2259,22 @@ function clearLibrarySearch() {
 }
 
 function shareBookWithFriend(bookId) {
-  const books = getStoredBooks();
-  const book = books.find(b => b.id === bookId);
+  const book = getStoredBooks().find(item => item.id === bookId);
   if (!book) return;
-
-  const shareTitle = `Kniha: ${book.title}`;
-  const shareText = `Ahoj! Posílám ti tip na knihu z Knihovníčka: ${book.title} (${book.author || 'Autor neuveden'}). Checkni ji!`;
-  const shareUrl = `${window.location.href.split('#')[0]}?isbn=${encodeURIComponent(book.isbn || '')}`;
-
-  if (navigator.share) {
-    navigator.share({
-      title: shareTitle,
-      text: shareText,
-      url: shareUrl
-    }).catch(err => {
-      copyToClipboardFallback(shareUrl, shareText);
-    });
-  } else {
-    copyToClipboardFallback(shareUrl, shareText);
-  }
+  const shareData = {
+    title: `Kniha: ${book.title}`,
+    text: `Ahoj! Posílám ti tip na knihu z Knihovníčka: ${book.title} (${book.author || 'Autor neuveden'}). Checkni ji!`,
+    url: `${window.location.href.split('#')[0]}?isbn=${encodeURIComponent(book.isbn || '')}`
+  };
+  if (navigator.share) navigator.share(shareData).catch(() => {});
+  else alert("Sdílení není v tomto prohlížeči dostupné.");
 }
 
-function copyToClipboardFallback(url, text) {
-  const fullPayload = `${text}\n${url}`;
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(fullPayload).then(() => {
-      alert("Odkaz na knihu byl zkopírován do schránky! Můžeš ho poslat kamarádce.");
-    }).catch(() => {
-      prompt("Kopírujte odkaz na knihu pro přátele:", fullPayload);
-    });
-  } else {
-    prompt("Kopírujte odkaz na knihu pro přátele:", fullPayload);
-  }
+function shareAppWithFriends() {
+  const shareData = { title: "Knihovníček", text: "Připoj se ke mně v aplikaci Knihovníček!", url: window.location.href.split('#')[0] };
+  if (navigator.share) navigator.share(shareData).catch(() => {});
+  else alert("Sdílení není v tomto prohlížeči dostupné.");
 }
-
-function copyLibraryShareLink() {
-  const appUrl = window.location.href.split('#')[0];
-  copyToClipboardFallback(appUrl, "Připoj se ke mně v aplikaci Knihovníček!");
-}
-
 
 // --- RECOMMENDED BOOKS & REVIEWS ---
 
@@ -2373,6 +2459,11 @@ function refreshRecommendedAccounts() {
   renderSocialAccounts();
 }
 
+function renderProfileAvatar(name) {
+  const initial = String(name || "K").trim().charAt(0).toLocaleUpperCase() || "K";
+  return `<span class="avatar-initial" aria-hidden="true">${escapeHtml(initial)}</span>`;
+}
+
 function renderSocialAccounts() {
   const listContainer = document.getElementById('accounts-list');
   if (!listContainer) return;
@@ -2392,7 +2483,7 @@ function renderSocialAccounts() {
       <div class="account-item">
         <div class="account-info" onclick="openUserProfileModal('${acc.id}')" style="cursor: pointer; flex: 1;">
           <div style="display: flex; align-items: center; gap: 8px;">
-            <span style="font-size: 20px;">${acc.avatar || '👤'}</span>
+            ${renderProfileAvatar(acc.name)}
             <span class="account-name">${escapeHtml(acc.name)}</span>
           </div>
           <span class="account-handle" style="margin-top: 2px;">${escapeHtml(acc.handle)} • ${escapeHtml(acc.desc)} (${acc.library ? acc.library.length : 0} knih)</span>
@@ -2409,7 +2500,7 @@ function renderSocialAccounts() {
       <div style="text-align: center; margin-top: 12px;">
         <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 8px;">Sledujete všechny zobrazené čtenáře!</p>
         <button class="chunky-btn primary-btn large-btn" onclick="refreshRecommendedAccounts()">
-          🔄 Načíst další čtenáře (Refresh)
+          <svg class="svg-icon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M20 7v5h-5M4 17v-5h5"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M5.5 9A7 7 0 0 1 18 6l2 2M4 16l2 2a7 7 0 0 0 12.5-3"/></svg> Načíst další čtenáře
         </button>
       </div>
     `;
@@ -2417,7 +2508,7 @@ function renderSocialAccounts() {
     html += `
       <div style="text-align: center; margin-top: 10px;">
         <button class="chunky-btn secondary-btn small-btn" onclick="refreshRecommendedAccounts()">
-          🔄 Načíst další uživatele
+          <svg class="svg-icon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M20 7v5h-5M4 17v-5h5"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M5.5 9A7 7 0 0 1 18 6l2 2M4 16l2 2a7 7 0 0 0 12.5-3"/></svg> Načíst další uživatele
         </button>
       </div>
     `;
@@ -2470,7 +2561,7 @@ function openUserProfileModal(userId) {
 
   contentElem.innerHTML = `
     <div style="text-align: center; margin-bottom: 16px;">
-      <div style="font-size: 40px; margin-bottom: 4px;">${user.avatar || '👤'}</div>
+      <div class="profile-avatar-large">${renderProfileAvatar(user.name)}</div>
       <h3 style="font-size: 18px; font-weight: 800; color: var(--accent-color);">${escapeHtml(user.name)}</h3>
       <div style="font-size: 13px; color: var(--text-muted);">${escapeHtml(user.handle)}</div>
       <p style="font-size: 13px; margin-top: 6px;">${escapeHtml(user.desc)}</p>
@@ -2495,7 +2586,7 @@ function closeUserProfileModal() {
 }
 
 function inviteFriends() {
-  copyLibraryShareLink();
+  shareAppWithFriends();
 }
 
 
@@ -2545,16 +2636,8 @@ let lotteryCustomSelectedBookIds = null; // null means auto by library, array me
 
 // Harmonious pastel & warm tones for lottery wheel slices
 const WHEEL_COLORS = [
-  '#FFB74D', // Soft Amber Orange
-  '#4DD0E1', // Soft Turquoise
-  '#81C784', // Soft Mint Green
-  '#BA68C8', // Soft Lilac Purple
-  '#FF8A65', // Soft Coral
-  '#4FC3F7', // Soft Sky Blue
-  '#DCE775', // Soft Lime Cream
-  '#F06292', // Soft Rose Pink
-  '#A1887F', // Soft Warm Taupe
-  '#4DB6AC'  // Soft Sage Teal
+  "#f2d6a4", "#b9dde2", "#c8dcc0", "#d9cce8", "#f2ccbe",
+  "#c5e0ee", "#e6eac9", "#f0ced8", "#d9d0c6", "#bfdcd4"
 ];
 
 function openLotteryWheelScreen() {
@@ -2914,7 +2997,7 @@ function startConfettiAnimation() {
   const ctx = canvas.getContext('2d');
 
   confettiParticles = [];
-  const colors = ['#FFD700', '#FF4500', '#28A745', '#007BFF', '#E83E8C', '#6F42C1', '#20C997', '#FD7E14'];
+  const colors = ['#efd79f', '#dfc5e8', '#c7dfc4', '#efc7d0', '#bfdde8', '#d9d1c5', '#c5e2d8', '#f1d0b8'];
 
   for (let i = 0; i < 140; i++) {
     confettiParticles.push({
@@ -2991,11 +3074,237 @@ RECOMMENDED_BOOKS.forEach(book => { book.genre = KB_RECOMMENDED_GENRES[book.id] 
 function kbGenre(book) { return BOOK_GENRES.find(genre => genre.id === book.genre || genre.name === book.genre) || detectBookGenre(book.title || "", book.author || "", book.description || ""); }
 function kbView(key) { return localStorage.getItem(key) === "grid" ? "grid" : "list"; }
 function kbSetView(key, mode) { localStorage.setItem(key, mode === "grid" ? "grid" : "list"); if (key === KB_LIBRARY_VIEW_KEY) renderLibrary(); else renderMonthlyBooks(); }
-function kbEnsureModal() { if (document.getElementById("kb-detail-modal")) return; const modal = document.createElement("div"); modal.id = "kb-detail-modal"; modal.className = "modal-overlay hidden"; modal.innerHTML = `<div class="modal-card chunky-modal kb-detail-card"><div class="modal-header"><h3 id="kb-detail-title">Detail knihy</h3></div><div class="modal-body" id="kb-detail-body"></div><div class="modal-actions"><button class="chunky-btn outline-btn" onclick="document.getElementById(\"kb-detail-modal\").classList.add(\"hidden\")">Zavřít</button></div></div>`; document.querySelector(".app-container").appendChild(modal); }
-function kbShowGenre(genre, event) { if (event) event.stopPropagation(); kbEnsureModal(); document.getElementById("kb-detail-title").textContent = genre.name; const body = document.getElementById("kb-detail-body"); body.replaceChildren(); const chip = document.createElement("span"); chip.className = "genre-badge"; chip.textContent = genre.name; chip.style.backgroundColor = genre.color; chip.style.color = genre.textColor || "#fff"; body.appendChild(chip); const description = document.createElement("p"); description.className = "kb-detail-description"; description.textContent = genre.description; body.appendChild(description); document.getElementById("kb-detail-modal").classList.remove("hidden"); }
-function kbShowBook(book) { kbEnsureModal(); document.getElementById("kb-detail-title").textContent = book.title || "Detail knihy"; const body = document.getElementById("kb-detail-body"); body.replaceChildren(); const genre = kbGenre(book); const wrapper = document.createElement("div"); wrapper.className = "preview-book-card"; if (book.cover) { const image = document.createElement("img"); image.src = book.cover; image.alt = "Obálka knihy"; image.className = "preview-book-cover"; image.onerror = () => image.remove(); wrapper.appendChild(image); } const info = document.createElement("div"); info.className = "preview-book-details"; const title = document.createElement("h4"); title.className = "preview-title"; title.textContent = book.title || "Neznámý název"; info.appendChild(title); const author = document.createElement("div"); author.className = "preview-author"; author.textContent = book.author || "Autor neuveden"; info.appendChild(author); const meta = document.createElement("div"); meta.className = "preview-meta"; meta.textContent = [book.year,book.publisher].filter(Boolean).join(" • "); info.appendChild(meta); const chip = document.createElement("button"); chip.className = "genre-badge"; chip.textContent = genre.name; chip.style.backgroundColor = genre.color; chip.style.color = genre.textColor || "#fff"; chip.onclick = event => kbShowGenre(genre,event); info.appendChild(chip); wrapper.appendChild(info); body.appendChild(wrapper); if (book.description) { const description = document.createElement("p"); description.className = "kb-detail-description"; description.textContent = book.description; body.appendChild(description); } document.getElementById("kb-detail-modal").classList.remove("hidden"); }
-function kbAddSwitch(container, key) { if (!container || container.querySelector(".kb-view-toggle")) return; const toggle = document.createElement("div"); toggle.className = "view-toggle kb-view-toggle"; const list = document.createElement("button"); list.className = "view-toggle-btn"; list.textContent = "☰"; list.title = "Seznam"; const grid = document.createElement("button"); grid.className = "view-toggle-btn"; grid.textContent = "▦"; grid.title = "Mřížka obálek"; const update = () => { const mode = kbView(key); list.classList.toggle("active",mode === "list"); grid.classList.toggle("active",mode === "grid"); }; list.onclick = () => { kbSetView(key,"list"); update(); }; grid.onclick = () => { kbSetView(key,"grid"); update(); }; update(); toggle.append(list,grid); container.prepend(toggle); }
-function kbEnhanceSaved() { const root = document.getElementById("books-list"); if (!root) return; root.classList.toggle("kb-grid",kbView(KB_LIBRARY_VIEW_KEY) === "grid"); kbAddSwitch(document.querySelector(".library-toolbar .tool-buttons"),KB_LIBRARY_VIEW_KEY); const stored = getStoredBooks(); root.querySelectorAll(".book-card").forEach(card => { if (card.dataset.kbReady) return; card.dataset.kbReady = "1"; const title = card.querySelector(".book-title"); const book = stored.find(item => title && item.title === title.textContent); if (!book) return; const genre = kbGenre(book); const chip = card.querySelector(".genre-badge"); if (chip) { chip.title = "Zjistit více o žánru"; chip.onclick = event => kbShowGenre(genre,event); } card.onclick = event => { if (event.target.closest("button,textarea,input,select")) return; kbShowBook(book); }; }); }
-function kbEnhanceRecommended() { const root = document.getElementById("monthly-books-list"); if (!root) return; root.classList.toggle("kb-grid",kbView(KB_RECOMMENDED_VIEW_KEY) === "grid"); kbAddSwitch(document.querySelector(".monthly-header-card"),KB_RECOMMENDED_VIEW_KEY); root.querySelectorAll(".monthly-book-card").forEach((card,index) => { if (card.dataset.kbReady) return; card.dataset.kbReady = "1"; const book = RECOMMENDED_BOOKS[index]; if (!book) return; const genre = kbGenre(book); let chip = card.querySelector(".genre-badge"); if (!chip) { chip = document.createElement("button"); chip.className = "genre-badge"; const meta = card.querySelector(".book-meta"); if (meta) meta.appendChild(chip); } chip.textContent = genre.name; chip.title = "Zjistit více o žánru"; chip.onclick = event => kbShowGenre(genre,event); card.onclick = event => { if (event.target.closest("button,textarea,input,select")) return; kbShowBook(book); }; }); }
-const kbRenderLibrary = renderLibrary; renderLibrary = function() { kbRenderLibrary(); kbEnhanceSaved(); };
-const kbRenderRecommended = renderMonthlyBooks; renderMonthlyBooks = function() { kbRenderRecommended(); kbEnhanceRecommended(); };
+let kbActiveBookId = null;
+
+function kbCloseBook() {
+  const modal = document.getElementById("kb-detail-modal");
+  if (modal) modal.classList.add("hidden");
+  kbActiveBookId = null;
+}
+
+function kbEnsureModal() {
+  if (document.getElementById("kb-detail-modal")) return;
+  const modal = document.createElement("div");
+  modal.id = "kb-detail-modal";
+  modal.className = "modal-overlay hidden";
+  modal.innerHTML = '<div class="modal-card chunky-modal kb-detail-card" role="dialog" aria-modal="true" aria-labelledby="kb-detail-title"><div class="modal-header"><h3 id="kb-detail-title">Detail knihy</h3></div><div class="modal-body" id="kb-detail-body"></div><div class="modal-actions kb-detail-actions" id="kb-detail-actions"></div></div>';
+  modal.addEventListener("click", event => {
+    if (event.target === modal) kbCloseBook();
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && !modal.classList.contains("hidden")) kbCloseBook();
+  });
+  document.querySelector(".app-container").appendChild(modal);
+}
+
+function kbActionButton(label, iconMarkup, handler, className = "secondary-btn") {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "chunky-btn small-btn kb-detail-action " + className;
+  button.title = label;
+  button.setAttribute("aria-label", label);
+  button.innerHTML = '<svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">' + iconMarkup + '</svg><span>' + label + '</span>';
+  button.addEventListener("click", event => {
+    event.stopPropagation();
+    handler(event);
+  });
+  return button;
+}
+
+function kbShowGenre(genre, event) {
+  if (event) event.stopPropagation();
+  kbEnsureModal();
+  document.getElementById("kb-detail-title").textContent = genre.name;
+  const body = document.getElementById("kb-detail-body");
+  body.replaceChildren();
+  const chip = document.createElement("span");
+  chip.className = "genre-badge";
+  chip.textContent = genre.name;
+  chip.style.backgroundColor = genre.color;
+  chip.style.color = genre.textColor || "#425149";
+  body.append(chip);
+  const description = document.createElement("p");
+  description.className = "kb-detail-description";
+  description.textContent = genre.description;
+  body.append(description);
+  const actions = document.getElementById("kb-detail-actions");
+  actions.replaceChildren(kbActionButton("Zavřít", '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="m6 6 12 12M18 6 6 18"/>', kbCloseBook, "outline-btn"));
+  document.getElementById("kb-detail-modal").classList.remove("hidden");
+}
+
+function kbShowBook(book, savedBook = false) {
+  kbEnsureModal();
+  kbActiveBookId = savedBook ? book.id : null;
+  document.getElementById("kb-detail-title").textContent = book.title || "Detail knihy";
+  const body = document.getElementById("kb-detail-body");
+  body.replaceChildren();
+  const genre = kbGenre(book);
+  const wrapper = document.createElement("div");
+  wrapper.className = "preview-book-card";
+  if (book.cover) {
+    const image = document.createElement("img");
+    image.src = book.cover;
+    image.alt = "Obálka knihy";
+    image.className = "preview-book-cover";
+    image.onerror = () => image.remove();
+    wrapper.appendChild(image);
+  }
+  const info = document.createElement("div");
+  info.className = "preview-book-details";
+  const title = document.createElement("h4");
+  title.className = "preview-title";
+  title.textContent = book.title || "Neznámý název";
+  info.appendChild(title);
+  const author = document.createElement("div");
+  author.className = "preview-author";
+  author.textContent = book.author || "Autor neuveden";
+  info.appendChild(author);
+  const meta = document.createElement("div");
+  meta.className = "preview-meta";
+  meta.textContent = [book.year, book.publisher].filter(Boolean).join(" • ");
+  info.appendChild(meta);
+  const chip = document.createElement("button");
+  chip.type = "button";
+  chip.className = "genre-badge";
+  chip.textContent = genre.name;
+  chip.style.backgroundColor = genre.color;
+  chip.style.color = genre.textColor || "#425149";
+  chip.title = "Informace o žánru";
+  chip.onclick = event => kbShowGenre(genre, event);
+  info.appendChild(chip);
+  wrapper.appendChild(info);
+  body.appendChild(wrapper);
+  if (book.description) {
+    const description = document.createElement("p");
+    description.className = "kb-detail-description";
+    description.textContent = book.description;
+    body.appendChild(description);
+  }
+
+  const actions = document.getElementById("kb-detail-actions");
+  actions.replaceChildren();
+  if (savedBook) {
+    const favorite = kbActionButton("Přidat do oblíbených", '<path fill="none" stroke="currentColor" stroke-width="1.8" d="M12 21s-7.2-4.5-9.4-9C.2 7.1 2.5 3.8 6.2 3.8c2.2 0 3.8 1.3 4.8 2.7 1-1.4 2.6-2.7 4.8-2.7 3.7 0 6 3.3 3.6 8.2C19.2 16.5 12 21 12 21Z"/>', () => {
+      toggleBookFavorite(book.id);
+      const updated = getStoredBooks().find(item => item.id === book.id);
+      if (updated) kbShowBook(updated, true);
+    });
+    if (book.isFavorite) {
+      favorite.classList.add("is-favorite");
+      favorite.title = "Odebrat z oblíbených";
+      favorite.setAttribute("aria-label", "Odebrat z oblíbených");
+    }
+    const organize = kbActionButton("Zařadit do knihoven", '<path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M3 5.5h8l2 2h8v11H3zM7 11h10M7 14h7"/>', event => {
+      kbCloseBook();
+      openManageLibrariesModal(book.id, event);
+    });
+    const share = kbActionButton("Sdílet knihu", '<circle cx="18" cy="5" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="6" cy="12" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="18" cy="19" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" d="m8.2 10.8 7.6-4.5m-7.6 7 7.6 4.5"/>', () => shareBookWithFriend(book.id));
+    const remove = kbActionButton("Odebrat knihu", '<path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m3 3v7m6-7v7"/>', () => deleteBookById(book.id), "danger-text");
+    actions.append(favorite, organize, share, remove);
+  }
+  actions.append(kbActionButton("Zavřít", '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="m6 6 12 12M18 6 6 18"/>', kbCloseBook, "outline-btn"));
+  document.getElementById("kb-detail-modal").classList.remove("hidden");
+}
+
+function kbAddSwitch(container, key) {
+  if (!container || container.querySelector(".kb-view-toggle")) return;
+  const toggle = document.createElement("div");
+  toggle.className = "view-toggle kb-view-toggle";
+  const list = document.createElement("button");
+  list.type = "button";
+  list.className = "view-toggle-btn";
+  list.title = "Seznam";
+  list.setAttribute("aria-label", "Seznam");
+  list.innerHTML = '<svg class="svg-icon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M9 6h11M9 12h11M9 18h11"/><path fill="currentColor" d="M4 5h2v2H4zm0 6h2v2H4zm0 6h2v2H4z"/></svg>';
+  const grid = document.createElement("button");
+  grid.type = "button";
+  grid.className = "view-toggle-btn";
+  grid.title = "Mřížka obálek";
+  grid.setAttribute("aria-label", "Mřížka obálek");
+  grid.innerHTML = '<svg class="svg-icon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M4 4h6v6H4zm10 0h6v6h-6zM4 14h6v6H4zm10 0h6v6h-6z"/></svg>';
+  const update = () => {
+    const mode = kbView(key);
+    list.classList.toggle("active", mode === "list");
+    grid.classList.toggle("active", mode === "grid");
+  };
+  list.onclick = () => { kbSetView(key, "list"); update(); };
+  grid.onclick = () => { kbSetView(key, "grid"); update(); };
+  update();
+  toggle.append(list, grid);
+  container.prepend(toggle);
+}
+
+function kbEnhanceSaved() {
+  const root = document.getElementById("books-list");
+  if (!root) return;
+  root.classList.toggle("kb-grid", kbView(KB_LIBRARY_VIEW_KEY) === "grid");
+  kbAddSwitch(document.querySelector(".library-toolbar .tool-buttons"), KB_LIBRARY_VIEW_KEY);
+  const stored = getStoredBooks();
+  root.querySelectorAll(".book-card").forEach(card => {
+    if (card.dataset.kbReady) return;
+    card.dataset.kbReady = "1";
+    const title = card.querySelector(".book-title");
+    const book = stored.find(item => title && item.title === title.textContent);
+    if (!book) return;
+    const genre = kbGenre(book);
+    const chip = card.querySelector(".genre-badge");
+    if (chip) {
+      chip.title = "Zjistit více o žánru";
+      chip.onclick = event => kbShowGenre(genre, event);
+    }
+    card.setAttribute("tabindex", "0");
+    card.setAttribute("role", "button");
+    card.onclick = event => {
+      if (event.target.closest("button,textarea,input,select")) return;
+      kbShowBook(book, true);
+    };
+    card.onkeydown = event => {
+      if ((event.key === "Enter" || event.key === " ") && !event.target.closest("button,textarea,input,select")) {
+        event.preventDefault();
+        kbShowBook(book, true);
+      }
+    };
+  });
+}
+
+function kbEnhanceRecommended() {
+  const root = document.getElementById("monthly-books-list");
+  if (!root) return;
+  root.classList.toggle("kb-grid", kbView(KB_RECOMMENDED_VIEW_KEY) === "grid");
+  kbAddSwitch(document.querySelector(".monthly-header-card"), KB_RECOMMENDED_VIEW_KEY);
+  root.querySelectorAll(".monthly-book-card").forEach((card, index) => {
+    if (card.dataset.kbReady) return;
+    card.dataset.kbReady = "1";
+    const book = RECOMMENDED_BOOKS[index];
+    if (!book) return;
+    const genre = kbGenre(book);
+    let chip = card.querySelector(".genre-badge");
+    if (!chip) {
+      chip = document.createElement("button");
+      chip.className = "genre-badge";
+      const meta = card.querySelector(".book-meta");
+      if (meta) meta.appendChild(chip);
+    }
+    chip.type = "button";
+    chip.textContent = genre.name;
+    chip.title = "Zjistit více o žánru";
+    chip.onclick = event => kbShowGenre(genre, event);
+    card.setAttribute("tabindex", "0");
+    card.setAttribute("role", "button");
+    card.onclick = event => {
+      if (event.target.closest("button,textarea,input,select")) return;
+      kbShowBook(book, false);
+    };
+    card.onkeydown = event => {
+      if ((event.key === "Enter" || event.key === " ") && !event.target.closest("button,textarea,input,select")) {
+        event.preventDefault();
+        kbShowBook(book, false);
+      }
+    };
+  });
+}
+
+const kbRenderLibrary = renderLibrary;
+renderLibrary = function() { kbRenderLibrary(); kbEnhanceSaved(); };
+const kbRenderRecommended = renderMonthlyBooks;
+renderMonthlyBooks = function() { kbRenderRecommended(); kbEnhanceRecommended(); };

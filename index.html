@@ -23,9 +23,7 @@
           <h1 class="app-title">Knihovníček</h1>
         </div>
         <div class="header-right">
-          <button id="theme-toggle-quick" class="icon-btn" title="Přepnout režim">
-            <svg class="svg-icon theme-sun-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58c-.39-.39-1.03-.39-1.41 0s-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37c-.39-.39-1.03-.39-1.41 0s-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41l-1.06-1.06zm1.06-10.96c.39-.39.39-1.03 0-1.41s-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.36c.39-.39.39-1.03 0-1.41s-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06z"/></svg>
-          </button>
+          <button id="settings-quick-btn" class="icon-btn settings-quick-btn" type="button" onclick="navigateTo('screen-settings')" aria-label="Otevřít nastavení" title="Nastavení"><svg class="svg-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.95s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></button>
         </div>
       </div>
     </header>
@@ -257,7 +255,7 @@
                   <option value="alpha_asc">Abecedně (A–Z)</option>
                   <option value="added_desc" selected>Poslední přidané</option>
                   <option value="modified_desc">Datum změny</option>
-                  <option value="manual">Manuální řazení ↕</option>
+                  <option value="manual">Manuální řazení</option>
                 </select>
               </div>
 
@@ -273,7 +271,7 @@
                     <svg class="svg-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 16 9.5 16z"/></svg>
                   </span>
                   <input type="text" id="library-search-input" class="chunky-input search-input" placeholder="Hledat knihu dle názvu..." data-i18n-placeholder="search_placeholder" oninput="filterLibraryBooks()" />
-                  <button id="clear-search-btn" class="clear-btn hidden" type="button" onclick="clearLibrarySearch()">✖</button>
+                  <button id="clear-search-btn" class="clear-btn hidden" type="button" onclick="clearLibrarySearch()"><svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="m6 6 12 12M18 6 6 18"/></svg></button>
                 </div>
               </div>
             </div>
@@ -282,10 +280,6 @@
           <div class="library-toolbar">
             <span class="count-badge"><strong id="library-count">0 knih</strong></span>
             <div class="tool-buttons">
-              <button class="chunky-btn mini-btn" onclick="copyLibraryShareLink()" title="Kopírovat odkaz">
-                <svg class="svg-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"/></svg> <span data-i18n="copy_link_btn">Kopírovat odkaz</span>
-              </button>
-
               <button class="chunky-btn mini-btn danger-text" onclick="confirmClearLibrary()" title="Smazat tuto knihovnu">
                 <svg class="svg-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
               </button>
@@ -321,7 +315,7 @@
             <div class="pool-stats-row">
               <span id="lottery-pool-count" class="lottery-pool-count-text">0 knih v osudí</span>
               <button class="chunky-btn mini-btn outline-btn" onclick="openLotteryCustomPickModal()">
-                Vybrat konkrétní knihy ✏️
+                Vybrat konkrétní knihy
               </button>
             </div>
           </div>
@@ -331,7 +325,7 @@
             <div class="wheel-pointer">▼</div>
             <canvas id="lottery-canvas" width="360" height="360" class="wheel-canvas"></canvas>
             <div class="wheel-center-cap">
-              <span>📚</span>
+              <svg class="svg-icon wheel-book-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M5 3.75A2.75 2.75 0 0 1 7.75 1H20v18H7.75A2.75 2.75 0 0 0 5 21.75v-18Z"/><path fill="none" stroke="currentColor" stroke-width="1.5" d="M5 5.75h15M5 21.75A2.75 2.75 0 0 1 7.75 19H20"/></svg>
             </div>
           </div>
 
@@ -376,7 +370,7 @@
           <p data-i18n="invite_card_desc">Sdílejte odkaz na aplikaci se svými kolegy knihovníky a přáteli.</p>
           <div class="invite-actions">
             <button class="chunky-btn primary-btn large-btn" onclick="inviteFriends()">
-              <svg class="svg-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/></svg> <span data-i18n="invite_btn">Pozvat přátele (Kopírovat odkaz)</span>
+              <svg class="svg-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/></svg> <span data-i18n="invite_btn">Pozvat přátele</span>
             </button>
           </div>
         </div>
@@ -525,9 +519,9 @@
 
     <!-- MODAL: CREATE NEW LIBRARY -->
     <div id="modal-create-library" class="modal-overlay hidden">
-      <div class="modal-card chunky-modal">
+      <div class="modal-card chunky-modal library-editor-card">
         <div class="modal-header">
-          <h3>Vytvořit novou knihovnu</h3>
+          <h3 id="library-modal-title">Vytvořit novou knihovnu</h3>
         </div>
 
         <div class="modal-body">
@@ -540,9 +534,36 @@
               placeholder="např. Domácí knihovna, Sci-fi sbírka..."
               required
             />
+
+            <div class="library-art-settings">
+              <span class="input-label">Vyberte ikonku z galerie</span>
+              <div class="library-icon-gallery" role="group" aria-label="Ikonky knihovny">
+                <button type="button" class="library-icon-choice is-selected" data-library-icon="folder" onclick="selectLibraryIcon('folder')">
+                  <svg class="svg-icon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M3 6h7l2 2h9v11H3z"/></svg><span>Složka</span>
+                </button>
+                <button type="button" class="library-icon-choice" data-library-icon="book" onclick="selectLibraryIcon('book')">
+                  <svg class="svg-icon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M5 3.5h13a2 2 0 0 1 2 2v15H7a2 2 0 0 1-2-2zM5 18.5a2 2 0 0 1 2-2h13M9 7h7"/></svg><span>Kniha</span>
+                </button>
+                <button type="button" class="library-icon-choice" data-library-icon="star" onclick="selectLibraryIcon('star')">
+                  <svg class="svg-icon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"/></svg><span>Hvězda</span>
+                </button>
+                <button type="button" class="library-icon-choice" data-library-icon="leaf" onclick="selectLibraryIcon('leaf')">
+                  <svg class="svg-icon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M20 4c-9 0-14 3.4-14 10a6 6 0 0 0 6 6c6.6 0 8-7 8-16ZM4 21l9-9"/></svg><span>List</span>
+                </button>
+              </div>
+
+              <label class="library-file-picker">
+                <input type="file" id="library-image-file" accept="image/*" onchange="handleLibraryImageSelection(event)" />
+                <svg class="svg-icon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>
+                <span>Vybrat obrázek ze souboru</span>
+              </label>
+              <small class="input-hint">Obrázek se uloží jen v tomto prohlížeči. Použijte menší fotografii nebo obálku knihy.</small>
+              <div id="library-image-preview" class="library-image-preview" aria-live="polite"></div>
+            </div>
+
             <div class="modal-actions" style="margin-top: 20px;">
               <button type="submit" class="chunky-btn primary-btn">
-                Potvrzuji
+                <span id="library-save-label">Vytvořit knihovnu</span>
               </button>
               <button type="button" class="chunky-btn outline-btn" onclick="closeCreateLibraryModal()">
                 Zrušit
@@ -586,14 +607,14 @@
       <canvas id="confetti-canvas" class="confetti-canvas"></canvas>
       <div class="modal-card chunky-modal lottery-winner-card">
         <div class="lottery-winner-badge">
-          🎉 VÝHERNÍ KNIHA! 🎉
+          <svg class="svg-icon winner-sparkle-icon" viewBox="0 0 24 24"><path fill="currentColor" d="m12 2 1.7 6.3L20 10l-6.3 1.7L12 18l-1.7-6.3L4 10l6.3-1.7L12 2Zm7 12 .9 3.1L23 18l-3.1.9L19 22l-.9-3.1L15 18l3.1-.9L19 14Z"/></svg> VÝHERNÍ KNIHA!
         </div>
 
         <div class="lottery-winner-body" id="lottery-winner-body"></div>
 
         <div class="modal-actions" style="margin-top: 14px;">
           <button class="chunky-btn lottery-start-btn" onclick="spinLotteryAgain()">
-            Točit znovu 🎲
+            Zkusit znovu
           </button>
           <button class="chunky-btn outline-btn" onclick="closeLotteryWinnerModal()">
             Zavřít
