@@ -181,12 +181,26 @@ function updateBannerQuoteDisplay() {
   const lang = getCurrentLang();
   const quote = LITERARY_QUOTES[currentQuoteIndex];
   const qText = quote[`text_${lang}`] || quote.text_cs;
-
   const textElem = document.getElementById('banner-quote-text');
   const authorElem = document.getElementById('banner-quote-author');
-
-  if (textElem) textElem.innerText = qText;
-  if (authorElem) authorElem.innerText = quote.author;
+  const content = document.querySelector('.quote-content');
+  const applyQuote = () => {
+    if (textElem) textElem.innerText = qText;
+    if (authorElem) authorElem.innerText = quote.author;
+    if (content) {
+      content.classList.remove('quote-is-exiting');
+      content.classList.add('quote-is-entering');
+      window.setTimeout(() => content.classList.remove('quote-is-entering'), 620);
+    }
+  };
+  if (!content || !window.matchMedia || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    applyQuote();
+    return;
+  }
+  if (window.quoteChangeTimeout) window.clearTimeout(window.quoteChangeTimeout);
+  content.classList.remove('quote-is-entering');
+  content.classList.add('quote-is-exiting');
+  window.quoteChangeTimeout = window.setTimeout(applyQuote, 160);
 }
 
 // Czech alphabet sequence for jump navigation
@@ -215,6 +229,44 @@ const TRANSLATIONS = {
     reading_book_cancel: "Zrušit",
     reading_cover_credit: "Obálka přes Open Library",
     reading_edit: "Změnit knihu",
+    profile_settings_title: "Moje postavička",
+    profile_settings_hint: "Vyber si maskota a přezdívku pro svůj účet.",
+    profile_nickname_label: "Přezdívka",
+    profile_nickname_placeholder: "Např. Knižní víla",
+    profile_avatar_label: "Vyber postavičku",
+    profile_save_button: "Uložit přezdívku",
+    profile_open_account: "Otevřít účet",
+    profile_account_title: "Můj čtenářský účet",
+    profile_account_subtitle: "Tvoje malá čtenářská vizitka",
+    profile_edit_button: "Upravit profil",
+    profile_default_nickname: "Čtenářka",
+    profile_no_reading: "Zatím nemáš nastavenou právě čtenou knihu.",
+    profile_current_book: "Právě čteš",
+    avatar_fox: "Liška",
+    avatar_cat: "Kočka",
+    avatar_owl: "Sova",
+    avatar_frog: "Žabka",
+    avatar_bear: "Medvěd",
+    avatar_dragon: "Dráček",
+    avatar_axolotl: "Axolotl",
+    avatar_ghost: "Duch",
+    avatar_hedgehog: "Ježek",
+    avatar_raccoon: "Mýval",
+    reading_book_searching: "Hledám knihy…",
+    reading_book_no_results: "Nenašla jsem vhodné vydání. Zkus jiný název.",
+    reading_book_results: "Nalezená vydání",
+    rating_none: "Zatím bez hodnocení",
+    rating_reviews_one: "1 hodnocení",
+    rating_reviews_many: "hodnocení",
+    rating_input_title: "Ohodnoť knihu",
+    reviews_title: "Čtenářské recenze",
+    color_pink: "Růžová",
+    color_blue: "Modrá",
+    color_yellow: "Žlutá",
+    color_green: "Zelená",
+    color_orange: "Oranžová",
+    color_purple: "Fialová",
+    library_color_preview: "Barva složky",
     menu_scan_title: "Skenovat / Zadat ISBN",
     menu_scan_desc: "Naskenujte kód fotoaparátem nebo zadejte ručně",
     menu_library_title: "Moje Knihovny",
@@ -290,6 +342,44 @@ const TRANSLATIONS = {
     reading_book_cancel: "Anuluj",
     reading_cover_credit: "Okładka z Open Library",
     reading_edit: "Zmień książkę",
+    profile_settings_title: "Moja postać",
+    profile_settings_hint: "Wybierz maskotkę i pseudonim do swojego profilu.",
+    profile_nickname_label: "Pseudonim",
+    profile_nickname_placeholder: "Np. Czytelniczka",
+    profile_avatar_label: "Wybierz postać",
+    profile_save_button: "Zapisz pseudonim",
+    profile_open_account: "Otwórz konto",
+    profile_account_title: "Moje konto czytelnicze",
+    profile_account_subtitle: "Twoja mała wizytówka czytelnicza",
+    profile_edit_button: "Edytuj profil",
+    profile_default_nickname: "Czytelniczka",
+    profile_no_reading: "Nie ustawiono jeszcze aktualnie czytanej książki.",
+    profile_current_book: "Czytasz teraz",
+    avatar_fox: "Lis",
+    avatar_cat: "Kot",
+    avatar_owl: "Sowa",
+    avatar_frog: "Żabka",
+    avatar_bear: "Miś",
+    avatar_dragon: "Smok",
+    avatar_axolotl: "Aksolotl",
+    avatar_ghost: "Duszek",
+    avatar_hedgehog: "Jeż",
+    avatar_raccoon: "Szop",
+    reading_book_searching: "Szukam książek…",
+    reading_book_no_results: "Nie znaleziono pasującego wydania. Spróbuj innego tytułu.",
+    reading_book_results: "Znalezione wydania",
+    rating_none: "Brak ocen",
+    rating_reviews_one: "1 ocena",
+    rating_reviews_many: "ocen",
+    rating_input_title: "Oceń książkę",
+    reviews_title: "Recenzje czytelników",
+    color_pink: "Różowy",
+    color_blue: "Niebieski",
+    color_yellow: "Żółty",
+    color_green: "Zielony",
+    color_orange: "Pomarańczowy",
+    color_purple: "Fioletowy",
+    library_color_preview: "Kolor folderu",
     menu_scan_title: "Skanuj / Wpisz ISBN",
     menu_scan_desc: "Zeskanuj kod aparatem lub wpisz ręcznie",
     menu_library_title: "Moja Biblioteka",
@@ -365,6 +455,44 @@ const TRANSLATIONS = {
     reading_book_cancel: "Cancel",
     reading_cover_credit: "Cover via Open Library",
     reading_edit: "Change book",
+    profile_settings_title: "My character",
+    profile_settings_hint: "Choose a mascot and a nickname for your profile.",
+    profile_nickname_label: "Nickname",
+    profile_nickname_placeholder: "e.g. Book lover",
+    profile_avatar_label: "Choose a character",
+    profile_save_button: "Save nickname",
+    profile_open_account: "Open account",
+    profile_account_title: "My reading account",
+    profile_account_subtitle: "Your little reader profile",
+    profile_edit_button: "Edit profile",
+    profile_default_nickname: "Reader",
+    profile_no_reading: "You haven't set a current book yet.",
+    profile_current_book: "Currently reading",
+    avatar_fox: "Fox",
+    avatar_cat: "Cat",
+    avatar_owl: "Owl",
+    avatar_frog: "Frog",
+    avatar_bear: "Bear",
+    avatar_dragon: "Dragon",
+    avatar_axolotl: "Axolotl",
+    avatar_ghost: "Ghost",
+    avatar_hedgehog: "Hedgehog",
+    avatar_raccoon: "Raccoon",
+    reading_book_searching: "Searching for books…",
+    reading_book_no_results: "No matching edition found. Try another title.",
+    reading_book_results: "Matching editions",
+    rating_none: "Not rated yet",
+    rating_reviews_one: "1 rating",
+    rating_reviews_many: "ratings",
+    rating_input_title: "Rate this book",
+    reviews_title: "Reader reviews",
+    color_pink: "Pink",
+    color_blue: "Blue",
+    color_yellow: "Yellow",
+    color_green: "Green",
+    color_orange: "Orange",
+    color_purple: "Purple",
+    library_color_preview: "Folder color",
     menu_scan_title: "Scan / Enter ISBN",
     menu_scan_desc: "Scan barcode with camera or enter manually",
     menu_library_title: "My Library",
@@ -789,6 +917,9 @@ function setLanguage(lang) {
   // Update quote in banner
   updateBannerQuoteDisplay();
   renderCurrentReadingBook();
+  renderUserProfileSettings();
+  renderHeaderProfileButton();
+  updateLibraryIconGallery();
 }
 
 function handleLanguageChange(event) {
@@ -1584,8 +1715,17 @@ function setActiveLibraryId(libId) {
 }
 
 let selectedLibraryIcon = "folder";
+let selectedLibraryColor = "green";
 let selectedLibraryImage = "";
 let editingLibraryId = null;
+const LIBRARY_COLOR_PALETTE = {
+  pink: "#e8a7bb",
+  blue: "#9fc5df",
+  yellow: "#ecd17d",
+  green: "#afd0a5",
+  orange: "#efb27b",
+  purple: "#c0adde"
+};
 
 function renderLibraryPresetIcon(icon) {
   const paths = {
@@ -1598,18 +1738,24 @@ function renderLibraryPresetIcon(icon) {
 }
 
 function updateLibraryIconGallery() {
-  document.querySelectorAll(".library-icon-choice").forEach(button => {
-    button.classList.toggle("is-selected", button.dataset.libraryIcon === selectedLibraryIcon);
+  const lang = getCurrentLang();
+  const t = TRANSLATIONS[lang] || TRANSLATIONS.cs;
+  document.querySelectorAll(".library-color-choice").forEach(button => {
+    const color = button.dataset.libraryColor;
+    button.classList.toggle("is-selected", color === selectedLibraryColor);
+    button.setAttribute("aria-label", t["color_" + color] || color);
+    button.title = t["color_" + color] || color;
   });
   const preview = document.getElementById("library-image-preview");
   if (!preview) return;
   preview.innerHTML = selectedLibraryImage
     ? '<img src="' + escapeHtml(selectedLibraryImage) + '" alt="Náhled obrázku knihovny">'
-    : '<span class="library-preview-icon">' + renderLibraryPresetIcon(selectedLibraryIcon) + '</span><span>' + (editingLibraryId ? "Aktuální ikona" : "Náhled ikony") + '</span>';
+    : '<span class="library-color-preview" style="--library-color:' + (LIBRARY_COLOR_PALETTE[selectedLibraryColor] || LIBRARY_COLOR_PALETTE.green) + '"></span><span>' + escapeHtml(t.library_color_preview || "Barva složky") + '</span>';
 }
 
-function selectLibraryIcon(icon) {
-  selectedLibraryIcon = ["folder", "book", "star", "leaf"].includes(icon) ? icon : "folder";
+function selectLibraryIcon(color) {
+  selectedLibraryColor = Object.prototype.hasOwnProperty.call(LIBRARY_COLOR_PALETTE, color) ? color : "green";
+  selectedLibraryIcon = "folder";
   selectedLibraryImage = "";
   const fileInput = document.getElementById("library-image-file");
   if (fileInput) fileInput.value = "";
@@ -1649,6 +1795,7 @@ function handleLibraryImageSelection(event) {
 function resetLibraryEditor() {
   editingLibraryId = null;
   selectedLibraryIcon = "folder";
+  selectedLibraryColor = "green";
   selectedLibraryImage = "";
   const input = document.getElementById("new-library-name-input");
   const fileInput = document.getElementById("library-image-file");
@@ -1672,7 +1819,8 @@ function openEditLibraryModal(libId, event) {
   const library = getStoredLibraries().find(item => item.id === libId);
   if (!library) return;
   editingLibraryId = libId;
-  selectedLibraryIcon = ["folder", "book", "star", "leaf"].includes(library.icon) ? library.icon : "folder";
+  selectedLibraryIcon = "folder";
+  selectedLibraryColor = Object.prototype.hasOwnProperty.call(LIBRARY_COLOR_PALETTE, library.color) ? library.color : "green";
   selectedLibraryImage = library.image || "";
   const input = document.getElementById("new-library-name-input");
   const fileInput = document.getElementById("library-image-file");
@@ -1703,14 +1851,16 @@ function handleCreateLibrarySubmit(event) {
     const library = libraries.find(item => item.id === editingLibraryId);
     if (!library) return;
     library.name = name;
-    library.icon = selectedLibraryIcon;
+    library.icon = "folder";
+    library.color = selectedLibraryColor;
     library.image = selectedLibraryImage;
     library.modifiedAt = new Date().toISOString();
   } else {
     libraries.push({
       id: "lib_" + Date.now() + "_" + Math.random().toString(36).substr(2, 5),
       name,
-      icon: selectedLibraryIcon,
+      icon: "folder",
+      color: selectedLibraryColor,
       image: selectedLibraryImage,
       createdAt: new Date().toISOString()
     });
@@ -1741,10 +1891,11 @@ function renderLibrarySelector() {
       return libIds.includes(lib.id);
     });
 
-    const iconKey = ["folder", "book", "star", "leaf"].includes(lib.icon) ? lib.icon : "folder";
+    const iconKey = "folder";
+    const colorKey = Object.prototype.hasOwnProperty.call(LIBRARY_COLOR_PALETTE, lib.color) ? lib.color : "green";
     const libraryVisual = lib.image
       ? '<div class="library-card-icon library-photo-icon"><img src="' + escapeHtml(lib.image) + '" alt="" loading="lazy"></div>'
-      : '<div class="library-card-icon library-folder-art icon-' + iconKey + '" aria-hidden="true"><span class="folder-book folder-book-one"></span><span class="folder-book folder-book-two"></span><span class="folder-book folder-book-three"></span><span class="library-icon-stamp">' + renderLibraryPresetIcon(iconKey) + '</span><svg class="folder-front" viewBox="0 0 120 88"><path d="M7 26h42l9 10h47a7 7 0 0 1 7 7v35a7 7 0 0 1-7 7H15a8 8 0 0 1-8-8V26Z" fill="currentColor"/><path d="m9 45 7-6h91l-8 36H13L9 45Z" fill="rgba(255,255,255,.28)"/></svg></div>';
+      : '<div class="library-card-icon library-folder-art icon-' + iconKey + ' color-' + colorKey + '" aria-hidden="true"><span class="folder-book folder-book-one"></span><span class="folder-book folder-book-two"></span><span class="folder-book folder-book-three"></span><span class="library-icon-stamp">' + renderLibraryPresetIcon(iconKey) + '</span><svg class="folder-front" viewBox="0 0 120 88"><path d="M7 26h42l9 10h47a7 7 0 0 1 7 7v35a7 7 0 0 1-7 7H15a8 8 0 0 1-8-8V26Z" fill="currentColor"/><path d="m9 45 7-6h91l-8 36H13L9 45Z" fill="rgba(255,255,255,.28)"/></svg></div>';
 
     html += `
       <div class="library-card-item" onclick="openSpecificLibrary('${lib.id}')">
@@ -2179,7 +2330,7 @@ function renderLibrary() {
     const coverSrc = getBookCoverSrc(book);
     const bookSvgPlaceholder = `<div class="book-cover-placeholder"><svg class="svg-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/></svg></div>`;
     const coverHtml = coverSrc
-      ? `<img src="${escapeHtml(coverSrc)}" alt="Obálka" class="book-cover" onerror="handleCoverError(this)" />`
+      ? `<img src="${escapeHtml(coverSrc)}" alt="Obálka" class="book-cover" data-book-kind="saved" data-book-id="${escapeHtml(book.id)}" data-cover-title="${escapeHtml(book.title || "")}" data-cover-author="${escapeHtml(book.author || "")}" onerror="handleCoverError(this)" loading="lazy" />`
       : bookSvgPlaceholder;
 
     const yearStr = book.year ? escapeHtml(book.year) : '';
@@ -2366,81 +2517,65 @@ function saveReview(bookId, stars, comment) {
 function renderMonthlyBooks() {
   const listContainer = document.getElementById('monthly-books-list');
   if (!listContainer) return;
-
   const lang = getCurrentLang();
   const t = TRANSLATIONS[lang] || TRANSLATIONS.cs;
-
   const reviewsMap = getStoredReviews();
-
   let html = '';
   RECOMMENDED_BOOKS.forEach(book => {
     const bookReviews = reviewsMap[book.id] || [];
-
+    const average = bookReviews.length
+      ? bookReviews.reduce((sum, review) => sum + (Number(review.stars) || 0), 0) / bookReviews.length
+      : 0;
+    const reviewCount = bookReviews.length;
+    const reviewCountText = reviewCount === 1
+      ? t.rating_reviews_one
+      : reviewCount + " " + t.rating_reviews_many;
+    const summaryStars = [1,2,3,4,5].map(star =>
+      '<svg class="rating-summary-star ' + (star <= Math.round(average) ? 'is-filled' : '') + '" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>'
+    ).join('');
     let reviewsHtml = '';
-    if (bookReviews.length > 0) {
-      bookReviews.forEach(r => {
-        let starsSvg = '';
-        for (let i = 1; i <= 5; i++) {
-          starsSvg += i <= r.stars ? '★' : '☆';
-        }
-        reviewsHtml += `
-          <div class="review-item">
-            <div class="review-item-header">
-              <span class="review-stars">${starsSvg}</span>
-              <span>${escapeHtml(r.date)}</span>
-            </div>
-            <div class="review-text">${escapeHtml(r.comment)}</div>
-          </div>
-        `;
-      });
+    if (reviewCount) {
+      reviewsHtml = bookReviews.map(review => {
+        const stars = [1,2,3,4,5].map(star =>
+          '<svg class="review-star-small ' + (star <= Number(review.stars) ? 'is-filled' : '') + '" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>'
+        ).join('');
+        return '<article class="review-item"><div class="review-item-header"><span class="review-stars">' + stars + '</span><time>' + escapeHtml(review.date || '') + '</time></div><p class="review-text">' + escapeHtml(review.comment || '') + '</p></article>';
+      }).join('');
     } else {
-      reviewsHtml = `<div class="input-hint" style="font-style: italic;">${t.no_reviews_yet}</div>`;
+      reviewsHtml = '<p class="input-hint no-reviews-message">' + escapeHtml(t.no_reviews_yet) + '</p>';
     }
 
     const coverSrc = getBookCoverSrc(book);
-    const bookSvgPlaceholder = `<div class="book-cover-placeholder"><svg class="svg-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/></svg></div>`;
+    const bookSvgPlaceholder = '<div class="book-cover-placeholder book-cover"><svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4zM6 4h5v8l-2.5-1.5L6 12z"/></svg></div>';
     const coverHtml = coverSrc
-      ? `<img src="${escapeHtml(coverSrc)}" alt="Obálka" class="book-cover" onerror="handleCoverError(this)" />`
+      ? '<img src="' + escapeHtml(coverSrc) + '" alt="Obálka" class="book-cover" data-book-kind="recommended" data-book-id="' + escapeHtml(book.id) + '" data-cover-title="' + escapeHtml(book.title) + '" data-cover-author="' + escapeHtml(book.author || "") + '" onerror="handleCoverError(this)" loading="lazy">'
       : bookSvgPlaceholder;
+    const detailText = book.description ? '<p class="recommendation-description">' + escapeHtml(book.description) + '</p>' : '';
 
-    html += `
-      <div class="monthly-book-card">
-        <div class="monthly-book-main">
-          ${coverHtml}
-          <div class="book-info">
-            <div class="book-title">${escapeHtml(book.title)}</div>
-            <div class="book-author">${escapeHtml(book.author)}</div>
-            <div class="book-meta"><span>${escapeHtml(book.publisher)} (${escapeHtml(book.year)})</span>${book.genre ? `<span class="genre-badge">${escapeHtml(book.genre)}</span>` : ''}</div>
-            <p style="font-size: 12px; margin-top: 6px; color: var(--text-muted);">${escapeHtml(book.description)}</p>
-          </div>
-        </div>
-
-        <!-- Star Rating Input -->
-        <div class="comment-input-area">
-          <label class="input-label">${t.add_review_label}</label>
-          <div class="star-rating-picker" id="stars-picker-${book.id}">
-            ${[1,2,3,4,5].map(star => `
-              <button class="star-btn" data-star="${star}" onclick="selectStarRating('${book.id}', ${star})">
-                <svg class="svg-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
-              </button>
-            `).join('')}
-          </div>
-
-          <textarea id="comment-text-${book.id}" class="comment-textarea" placeholder="${t.write_comment_placeholder}"></textarea>
-          <button class="chunky-btn primary-btn small-btn" onclick="submitBookReview('${book.id}')">
-            ${t.submit_review_btn}
-          </button>
-        </div>
-
-        <!-- Reviews List -->
-        <div class="reviews-list">
-          <label class="input-label">${t.user_reviews_label}</label>
-          ${reviewsHtml}
-        </div>
-      </div>
-    `;
+    html += '<article class="monthly-book-card">' +
+      '<div class="recommendation-book-main">' + coverHtml +
+        '<div class="recommendation-book-info"><div class="book-title">' + escapeHtml(book.title) + '</div>' +
+        '<div class="book-author">' + escapeHtml(book.author) + '</div>' +
+        '<div class="book-meta"><span>' + escapeHtml(book.publisher || '') + (book.year ? ' (' + escapeHtml(book.year) + ')' : '') + '</span>' +
+        (book.genre ? '<span class="genre-badge">' + escapeHtml(book.genre) + '</span>' : '') + '</div>' +
+        detailText +
+        '<div class="book-rating-summary" aria-label="' + escapeHtml(t.rating_input_title) + '">' +
+          '<span class="rating-summary-stars">' + summaryStars + '</span>' +
+          (reviewCount ? '<strong>' + average.toFixed(1) + '</strong><span>' + escapeHtml(reviewCountText) + '</span>' : '<span class="rating-not-yet">' + escapeHtml(t.rating_none) + '</span>') +
+        '</div></div></div>' +
+      '<section class="comment-input-area review-composer-card">' +
+        '<h4>' + escapeHtml(t.rating_input_title) + '</h4>' +
+        '<div class="star-rating-picker" id="stars-picker-' + escapeHtml(book.id) + '" role="group" aria-label="' + escapeHtml(t.rating_input_title) + '">' +
+          [1,2,3,4,5].map(star => '<button type="button" class="star-btn" aria-label="' + star + ' / 5" data-star="' + star + '" onclick="selectStarRating(\'' + escapeHtml(book.id) + '\', ' + star + ')"><svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></button>').join('') +
+        '</div>' +
+        '<textarea id="comment-text-' + escapeHtml(book.id) + '" class="comment-textarea" placeholder="' + escapeHtml(t.write_comment_placeholder) + '"></textarea>' +
+        '<button type="button" class="chunky-btn primary-btn small-btn review-submit-btn" onclick="submitBookReview(\'' + escapeHtml(book.id) + '\')">' + escapeHtml(t.submit_review_btn) + '</button>' +
+      '</section>' +
+      (reviewCount
+        ? '<details class="reviews-disclosure"><summary>' + escapeHtml(t.reviews_title) + ' <span>' + reviewCount + '</span></summary><div class="reviews-list">' + reviewsHtml + '</div></details>'
+        : '<div class="reviews-list empty-reviews-list">' + reviewsHtml + '</div>') +
+      '</article>';
   });
-
   listContainer.innerHTML = html;
 }
 
@@ -2649,17 +2784,46 @@ function inviteFriends() {
 
 function handleCoverError(imgElement) {
   if (!imgElement) return;
-  const placeholder = document.createElement('div');
-  placeholder.className = 'book-cover-placeholder';
-  placeholder.innerHTML = `<svg class="svg-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/></svg>`;
-  if (imgElement.classList && imgElement.classList.contains("current-reading-cover")) {
-    placeholder.classList.add("current-reading-cover");
-  }
-  if (imgElement.parentNode) {
+  const replaceWithPlaceholder = () => {
+    if (!imgElement.parentNode) return;
+    const placeholder = document.createElement('div');
+    placeholder.className = 'book-cover-placeholder';
+    placeholder.innerHTML = '<svg class="svg-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4zM6 4h5v8l-2.5-1.5L6 12z"/></svg>';
+    if (imgElement.classList && imgElement.classList.contains("current-reading-cover")) placeholder.classList.add("current-reading-cover");
     imgElement.parentNode.replaceChild(placeholder, imgElement);
+  };
+  const title = imgElement.dataset && imgElement.dataset.coverTitle;
+  if (title && imgElement.dataset.coverTitleFallback !== "tried") {
+    imgElement.dataset.coverTitleFallback = "tried";
+    searchOpenLibraryCoverByTitle(title, imgElement.dataset.coverAuthor || "").then(url => {
+      if (!imgElement.isConnected) return;
+      if (!url) { replaceWithPlaceholder(); return; }
+      imgElement.dataset.coverTitleFallback = "done";
+      imgElement.src = url;
+      const kind = imgElement.dataset.coverKind;
+      const bookId = imgElement.dataset.bookId;
+      if (kind === "current") {
+        const current = getCurrentReadingBook();
+        if (current) {
+          current.cover = url;
+          current.coverSource = "openlibrary";
+          storeCurrentReadingBook(current);
+        }
+      } else if (kind === "saved" && bookId) {
+        const books = getStoredBooks();
+        const book = books.find(item => String(item.id) === String(bookId));
+        if (book) { book.cover = url; book.coverSource = "openlibrary"; saveStoredBooks(books); }
+      } else if (kind === "recommended" && bookId) {
+        const book = RECOMMENDED_BOOKS.find(item => String(item.id) === String(bookId));
+        if (book) { book.cover = url; book.coverSource = "openlibrary"; }
+      }
+    }).catch(replaceWithPlaceholder);
+    return;
   }
+  replaceWithPlaceholder();
 }
 
+// Helper to escape HTML strings
 
 // Helper to escape HTML strings
 function escapeHtml(str) {
@@ -3315,7 +3479,7 @@ function kbEnhanceSaved() {
     card.setAttribute("tabindex", "0");
     card.setAttribute("role", "button");
     card.onclick = event => {
-      if (event.target.closest("button,textarea,input,select")) return;
+      if (event.target.closest("button,textarea,input,select,summary,details")) return;
       kbShowBook(book, true);
     };
     card.onkeydown = event => {
@@ -3364,11 +3528,51 @@ function kbEnhanceRecommended() {
   });
 }
 
-const kbRenderLibrary = renderLibrary;
-renderLibrary = function() { kbRenderLibrary(); kbEnhanceSaved(); };
-const kbRenderRecommended = renderMonthlyBooks;
-renderMonthlyBooks = function() { kbRenderRecommended(); kbEnhanceRecommended(); };
+let openLibraryCoverQueue = Promise.resolve();
 
+function queueMissingBookCovers(books, afterPrepared, afterFound) {
+  const freshEnough = book => Number(book.coverLookupCheckedAt || 0) > Date.now() - 30 * 24 * 60 * 60 * 1000;
+  const pending = books.filter(book => book && book.title && !getBookCoverSrc(book) && !freshEnough(book));
+  if (!pending.length) return;
+  pending.forEach(book => { book.coverLookupCheckedAt = Date.now(); });
+  if (afterPrepared) afterPrepared(books);
+  pending.forEach(book => {
+    openLibraryCoverQueue = openLibraryCoverQueue.then(async () => {
+      const cover = await searchOpenLibraryCoverByTitle(book.title, book.author || "");
+      if (!cover) return;
+      book.cover = cover;
+      book.coverSource = "openlibrary";
+      if (afterFound) afterFound(books, book);
+    }).catch(error => console.info("Nepodařilo se doplnit obálku knihy.", error));
+  });
+}
+
+function hydrateSavedBookCovers() {
+  const books = getStoredBooks();
+  queueMissingBookCovers(books, saveStoredBooks, saved => {
+    saveStoredBooks(saved);
+    renderLibrary();
+  });
+}
+
+function hydrateRecommendedBookCovers() {
+  queueMissingBookCovers(RECOMMENDED_BOOKS, null, () => renderMonthlyBooks());
+}
+
+const kbRenderLibrary = renderLibrary;
+renderLibrary = function() {
+  kbRenderLibrary();
+  kbEnhanceSaved();
+  hydrateSavedBookCovers();
+};
+const kbRenderRecommended = renderMonthlyBooks;
+renderMonthlyBooks = function() {
+  kbRenderRecommended();
+  kbEnhanceRecommended();
+  hydrateRecommendedBookCovers();
+};
+
+// --- CURRENT READING & DAILY STREAK ---
 
 // --- CURRENT READING & DAILY STREAK ---
 const STORAGE_KEY_CURRENT_READING = "knihovnicek_currently_reading";
@@ -3413,30 +3617,54 @@ function getBookCoverSrc(book, size = "M") {
   return isbn ? "https://covers.openlibrary.org/b/isbn/" + encodeURIComponent(isbn) + "-" + size + ".jpg?default=false" : "";
 }
 
-async function findOpenLibraryCover(book) {
-  const isbn = normalizeIsbn(book.isbn || "");
-  if (isbn) return "https://covers.openlibrary.org/b/isbn/" + encodeURIComponent(isbn) + "-M.jpg?default=false";
-  if (!book.title) return "";
+const STORAGE_KEY_OPENLIBRARY_COVERS = "knihovnicek_openlibrary_cover_cache";
+
+function readOpenLibraryCoverCache() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY_OPENLIBRARY_COVERS) || "{}"); }
+  catch (_) { return {}; }
+}
+
+function writeOpenLibraryCoverCache(cache) {
+  try { localStorage.setItem(STORAGE_KEY_OPENLIBRARY_COVERS, JSON.stringify(cache)); }
+  catch (error) { console.info("Obálku se nepodařilo uložit do mezipaměti.", error); }
+}
+
+async function searchOpenLibraryCoverByTitle(title, author = "") {
+  const cleanTitle = String(title || "").trim();
+  if (!cleanTitle) return "";
+  const key = (cleanTitle + "|" + String(author || "").trim()).toLocaleLowerCase();
+  const cache = readOpenLibraryCoverCache();
+  const saved = cache[key];
+  if (saved && Date.now() - saved.checkedAt < 30 * 24 * 60 * 60 * 1000) return saved.url || "";
   try {
-    const params = new URLSearchParams({ title: book.title });
-    if (book.author) params.set("author", book.author);
-    params.set("fields", "cover_i,title,author_name");
-    params.set("limit", "1");
+    const params = new URLSearchParams({ title: cleanTitle, fields: "cover_i,title,author_name", limit: "5" });
+    if (author) params.set("author", author);
     const response = await fetch("https://openlibrary.org/search.json?" + params.toString());
-    if (!response.ok) return "";
+    if (!response.ok) throw new Error("Open Library search returned " + response.status);
     const result = await response.json();
-    const coverId = result.docs && result.docs[0] && result.docs[0].cover_i;
-    return coverId ? "https://covers.openlibrary.org/b/id/" + encodeURIComponent(coverId) + "-M.jpg?default=false" : "";
+    const docs = Array.isArray(result.docs) ? result.docs : [];
+    const doc = docs.find(item => item.cover_i);
+    const url = doc ? "https://covers.openlibrary.org/b/id/" + encodeURIComponent(doc.cover_i) + "-M.jpg?default=false" : "";
+    cache[key] = { url, checkedAt: Date.now() };
+    writeOpenLibraryCoverCache(cache);
+    return url;
   } catch (error) {
     console.info("Obálku se nepodařilo dohledat podle názvu.", error);
     return "";
   }
 }
 
+async function findOpenLibraryCover(book) {
+  if (book.cover) return book.cover;
+  const isbn = normalizeIsbn(book.isbn || "");
+  if (isbn) return "https://covers.openlibrary.org/b/isbn/" + encodeURIComponent(isbn) + "-M.jpg?default=false";
+  return searchOpenLibraryCoverByTitle(book.title, book.author);
+}
+
 function readingBookCoverMarkup(book) {
   const src = getBookCoverSrc(book);
   if (!src) return '<div class="current-reading-cover book-cover-placeholder" aria-label="Obálka knihy"><svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4zM6 4h5v8l-2.5-1.5L6 12z"/></svg></div>';
-  return '<img class="current-reading-cover" src="' + escapeHtml(src) + '" alt="Obálka knihy" onerror="handleCoverError(this)">';
+  return '<img class="current-reading-cover" data-cover-kind="current" data-cover-title="' + escapeHtml(book.title || "") + '" data-cover-author="' + escapeHtml(book.author || "") + '" src="' + escapeHtml(src) + '" alt="Obálka knihy" onerror="handleCoverError(this)">';
 }
 
 function renderCurrentReadingBook() {
@@ -3489,6 +3717,9 @@ function openReadingModal() {
   const book = getCurrentReadingBook();
   const form = document.getElementById("reading-book-form");
   if (form) form.reset();
+  readingSelectedEdition = null;
+  readingTitleSuggestions = [];
+  hideCurrentReadingSuggestions();
   document.getElementById("reading-book-name").value = book ? book.title : "";
   document.getElementById("reading-book-author").value = book ? (book.author || "") : "";
   document.getElementById("reading-book-isbn").value = book ? (book.isbn || "") : "";
@@ -3499,16 +3730,25 @@ function openReadingModal() {
 function closeReadingModal() {
   const modal = document.getElementById("reading-book-modal");
   if (modal) modal.classList.add("hidden");
+  if (readingTitleSearchTimeout) clearTimeout(readingTitleSearchTimeout);
+  readingTitleSearchSequence += 1;
+  readingTitleSuggestions = [];
+  hideCurrentReadingSuggestions();
 }
 
 function saveCurrentReadingBook(event) {
   event.preventDefault();
   const title = document.getElementById("reading-book-name").value.trim();
-  const author = document.getElementById("reading-book-author").value.trim();
-  const rawIsbn = document.getElementById("reading-book-isbn").value.trim();
+  const typedAuthor = document.getElementById("reading-book-author").value.trim();
+  const chosenEdition = readingSelectedEdition && readingSelectedEdition.title.toLocaleLowerCase() === title.toLocaleLowerCase()
+    ? readingSelectedEdition
+    : null;
+  const author = typedAuthor || (chosenEdition && chosenEdition.author) || "";
+  const inputIsbn = document.getElementById("reading-book-isbn").value.trim();
+  const rawIsbn = inputIsbn || (chosenEdition && chosenEdition.isbn) || "";
   const isbn = rawIsbn ? normalizeIsbn(rawIsbn) : "";
   if (!title) return;
-  if (rawIsbn && (!isbn || !isValidIsbn(isbn))) {
+  if (inputIsbn && (!isbn || !isValidIsbn(isbn))) {
     alert(getCurrentLang() === "en" ? "Enter a valid ISBN-10 or ISBN-13." : getCurrentLang() === "pl" ? "Wpisz prawidłowy ISBN-10 lub ISBN-13." : "Zadejte platné ISBN-10 nebo ISBN-13.");
     return;
   }
@@ -3521,8 +3761,8 @@ function saveCurrentReadingBook(event) {
     title,
     author,
     isbn,
-    cover: sameEdition ? (previous.cover || "") : "",
-    coverSource: sameEdition ? (previous.coverSource || "") : "",
+    cover: chosenEdition && chosenEdition.cover ? chosenEdition.cover : (sameEdition ? (previous.cover || "") : ""),
+    coverSource: chosenEdition && chosenEdition.cover ? "knihovny" : (sameEdition ? (previous.coverSource || "") : ""),
     coverLookupDone: sameEdition ? Boolean(previous.coverLookupDone) : false,
     streakCount: sameBook ? (Number(previous.streakCount) || 0) : 0,
     lastReadDate: sameBook ? (previous.lastReadDate || "") : "",
@@ -3534,11 +3774,10 @@ function saveCurrentReadingBook(event) {
     next.coverSource = "openlibrary";
   }
   storeCurrentReadingBook(next);
+  readingSelectedEdition = null;
   closeReadingModal();
   renderCurrentReadingBook();
-  if (!sameBook && next.lastPromptDate !== localDateKey()) {
-    setTimeout(showReadingPrompt, 250);
-  }
+  if (!sameBook && next.lastPromptDate !== localDateKey()) setTimeout(showReadingPrompt, 250);
 }
 
 function showReadingPrompt() {
@@ -3591,3 +3830,213 @@ function initCurrentReadingExperience() {
 }
 
 document.addEventListener("DOMContentLoaded", initCurrentReadingExperience);
+
+let readingTitleSearchTimeout = null;
+let readingTitleSearchSequence = 0;
+let readingTitleSuggestions = [];
+let readingSelectedEdition = null;
+
+function hideCurrentReadingSuggestions() {
+  const container = document.getElementById("reading-book-suggestions");
+  if (container) {
+    container.classList.add("hidden");
+    container.innerHTML = "";
+  }
+}
+
+function renderCurrentReadingSuggestions(editions, query) {
+  const container = document.getElementById("reading-book-suggestions");
+  if (!container) return;
+  const t = TRANSLATIONS[getCurrentLang()] || TRANSLATIONS.cs;
+  readingTitleSuggestions = (editions || []).slice(0, 7);
+  if (!readingTitleSuggestions.length) {
+    container.innerHTML = '<p class="reading-suggestion-message">' + escapeHtml(t.reading_book_no_results) + '</p>';
+    container.classList.remove("hidden");
+    return;
+  }
+  container.innerHTML = '<p class="reading-suggestion-heading">' + escapeHtml(t.reading_book_results) + '</p>' +
+    readingTitleSuggestions.map((book, index) => {
+      const src = getBookCoverSrc(book);
+      const cover = src
+        ? '<img class="reading-suggestion-cover" src="' + escapeHtml(src) + '" alt="" onerror="handleCoverError(this)" loading="lazy">'
+        : '<span class="reading-suggestion-cover suggestion-cover-placeholder"><svg class="svg-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M18 2H6c-1.1 0-2 .9-2 2v16h14V4zM7 5h4v7l-2-1-2 1z"/></svg></span>';
+      return '<button type="button" class="reading-suggestion-option" role="option" aria-selected="false" onmousedown="event.preventDefault()" onclick="selectReadingBookSuggestion(' + index + ')">' +
+        cover + '<span class="reading-suggestion-info"><strong>' + escapeHtml(book.title || query) + '</strong><small>' + escapeHtml(book.author || "") + '</small><small>' +
+        escapeHtml([book.year, book.publisher].filter(Boolean).join(" · ")) + (book.isbn ? ' · ISBN ' + escapeHtml(book.isbn) : '') + '</small></span>' +
+        '<svg class="svg-icon reading-suggestion-arrow" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6"/></svg></button>';
+    }).join("");
+  container.classList.remove("hidden");
+}
+
+function handleCurrentReadingTitleInput(event) {
+  const query = event.target.value.trim();
+  if (readingSelectedEdition && readingSelectedEdition.title.toLocaleLowerCase() !== query.toLocaleLowerCase()) {
+    readingSelectedEdition = null;
+    document.getElementById("reading-book-author").value = "";
+    document.getElementById("reading-book-isbn").value = "";
+  }
+  if (readingTitleSearchTimeout) clearTimeout(readingTitleSearchTimeout);
+  const sequence = ++readingTitleSearchSequence;
+  if (query.length < 2) {
+    readingTitleSuggestions = [];
+    hideCurrentReadingSuggestions();
+    return;
+  }
+  const container = document.getElementById("reading-book-suggestions");
+  const t = TRANSLATIONS[getCurrentLang()] || TRANSLATIONS.cs;
+  if (container) {
+    container.innerHTML = '<p class="reading-suggestion-message">' + escapeHtml(t.reading_book_searching) + '</p>';
+    container.classList.remove("hidden");
+  }
+  readingTitleSearchTimeout = setTimeout(async () => {
+    const results = await searchBooksByTitleKnihovnyCz(query);
+    if (sequence !== readingTitleSearchSequence) return;
+    const input = document.getElementById("reading-book-name");
+    if (!input || input.value.trim() !== query) return;
+    renderCurrentReadingSuggestions(results, query);
+  }, 420);
+}
+
+function selectReadingBookSuggestion(index) {
+  const book = readingTitleSuggestions[index];
+  if (!book) return;
+  readingSelectedEdition = book;
+  document.getElementById("reading-book-name").value = book.title || "";
+  document.getElementById("reading-book-author").value = book.author || "";
+  document.getElementById("reading-book-isbn").value = book.isbn || "";
+  readingTitleSuggestions = [];
+  hideCurrentReadingSuggestions();
+}
+
+
+// --- LOCAL READER PROFILE & ORIGINAL MASCOTS ---
+const STORAGE_KEY_READER_PROFILE = "knihovnicek_reader_profile";
+const READER_MASCOTS = [
+  {id:"fox",bg:"#f9e2d1",art:'<path fill="#d9875c" d="m15 23-4-14 15 8h9l15-8-4 14c4 4 6 9 5 15-2 12-11 19-20 19S12 50 10 39c-1-6 1-12 5-16Z"/><path fill="#fff0d9" d="M18 34c3-3 7-3 14 2 7-5 11-5 14-2-2 10-7 15-14 15s-12-5-14-15Z"/><ellipse cx="24" cy="31" rx="2" ry="2.7" fill="#3a3938"/><ellipse cx="40" cy="31" rx="2" ry="2.7" fill="#3a3938"/><path fill="#764c48" d="m32 36 3 3-3 2-3-2z"/><path fill="none" stroke="#9a594b" stroke-width="1.5" stroke-linecap="round" d="M32 41v2m-5 1c2 2 8 2 10 0"/><path fill="#7fa77b" d="M47 13c3-5 7-5 9-4-1 5-4 8-9 8 0 3-2 5-4 6 0-4 1-7 4-10Z"/>'},
+  {id:"cat",bg:"#f5dce5",art:'<path fill="#ad8cc4" d="m13 24-1-15 14 9h12l14-9-1 15c4 5 6 10 5 16-2 12-11 18-22 18S12 52 10 40c-1-6 1-12 3-16Z"/><path fill="#fbe9ee" d="M20 35c4-2 8-1 12 3 4-4 8-5 12-3-2 8-6 12-12 12s-10-4-12-12Z"/><path fill="#fff" d="M21 30a4 4 0 1 0 8 0 4 4 0 0 0-8 0Zm14 0a4 4 0 1 0 8 0 4 4 0 0 0-8 0Z"/><circle cx="25" cy="30" r="1.8" fill="#50425b"/><circle cx="39" cy="30" r="1.8" fill="#50425b"/><path fill="#db8ca6" d="m32 35 3 3-3 2-3-2z"/><path fill="none" stroke="#59475d" stroke-width="1.4" stroke-linecap="round" d="M32 40v3m-5-1c2 2 8 2 10 0"/><path fill="#e58ca8" d="m47 10 2.3 4.2 4.7.6-3.4 3.2.8 4.6-4.4-2.2-4.2 2.2.8-4.6-3.5-3.2 4.8-.6Z"/>'},
+  {id:"owl",bg:"#dceaf4",art:'<path fill="#719cbd" d="M14 24 12 14l11 5c5-3 13-3 18 0l11-5-2 10c4 5 5 11 3 17-2 10-10 15-21 15s-19-5-21-15c-2-6-1-12 3-17Z"/><path fill="#b7d7e7" d="M20 40c-5 3-5 9-2 12 4-1 8-4 10-8m16-4c5 3 5 9 2 12-4-1-8-4-10-8"/><circle cx="25" cy="32" r="8" fill="#fff7e4"/><circle cx="39" cy="32" r="8" fill="#fff7e4"/><circle cx="26" cy="32" r="3" fill="#39485a"/><circle cx="38" cy="32" r="3" fill="#39485a"/><path fill="#e8b85e" d="m32 36 4 5h-8z"/><path fill="#d6a65b" d="m23 13 3-6 3 6zm13 0 3-6 3 6z"/><path fill="#e9c66b" d="M45 11h10v2h-10zm3-4h4v4h-4z"/>'},
+  {id:"frog",bg:"#deeed9",art:'<path fill="#88b77c" d="M13 25c0-8 6-14 13-14 3 0 5 1 6 3 2-2 4-3 7-3 7 0 13 6 13 14l2 12c0 12-9 19-22 19S10 49 10 37z"/><circle cx="25" cy="22" r="8" fill="#a7d292"/><circle cx="39" cy="22" r="8" fill="#a7d292"/><circle cx="25" cy="22" r="3" fill="#384b3a"/><circle cx="39" cy="22" r="3" fill="#384b3a"/><path fill="#dff0cb" d="M20 37c5-5 19-5 24 0 0 8-5 12-12 12s-12-4-12-12Z"/><path fill="none" stroke="#54744e" stroke-width="2" stroke-linecap="round" d="M26 41c3 3 9 3 12 0"/><path fill="#e5a4b4" d="M48 7c0 4-3 6-6 6s-6-2-6-6 6-6 6-6 6 2 6 6Z"/><circle cx="42" cy="7" r="2" fill="#fff5d8"/>'},
+  {id:"bear",bg:"#f5e9c9",art:'<circle cx="19" cy="21" r="10" fill="#c78e62"/><circle cx="45" cy="21" r="10" fill="#c78e62"/><circle cx="19" cy="21" r="5" fill="#e9bd91"/><circle cx="45" cy="21" r="5" fill="#e9bd91"/><path fill="#c78e62" d="M12 35c0-12 8-21 20-21s20 9 20 21v5c0 12-8 18-20 18S12 52 12 40z"/><ellipse cx="32" cy="39" rx="11" ry="9" fill="#f3d8b3"/><circle cx="25" cy="32" r="2.2" fill="#493b35"/><circle cx="39" cy="32" r="2.2" fill="#493b35"/><ellipse cx="32" cy="37" rx="3" ry="2.2" fill="#69483f"/><path fill="none" stroke="#69483f" stroke-width="1.5" stroke-linecap="round" d="M32 40v3m-5 0c3 3 7 3 10 0"/><path fill="#7f9f84" d="M13 47h38v6H13z"/><path fill="#e1a96c" d="m32 45 5 5-5 5-5-5z"/>'},
+  {id:"dragon",bg:"#e4def5",art:'<path fill="#8f82ba" d="m13 27 5-13 9 5h10l9-5 5 13c4 4 6 10 4 17-2 10-11 16-23 16S11 54 9 44c-2-7 0-13 4-17Z"/><path fill="#b2a5d8" d="m14 34-9-8 3 17 13 4m29-13 9-8-3 17-13 4"/><path fill="#d4c7ec" d="M20 35c4-3 8-2 12 2 4-4 8-5 12-2-2 8-7 12-12 12s-10-4-12-12Z"/><circle cx="25" cy="30" r="2.3" fill="#39374b"/><circle cx="39" cy="30" r="2.3" fill="#39374b"/><path fill="#e9b76b" d="m32 36 3 4-3 2-3-2z"/><path fill="#e3a966" d="m22 16 2-9 7 9zm20 0 2-9 7 9z"/><path fill="#f2b27b" d="M45 8c5 1 7 5 5 8-2 2-5 1-6-1 3 0 3-3 1-4Z"/><circle cx="19" cy="48" r="2" fill="#f4d99a"/>'},
+  {id:"axolotl",bg:"#f8dfe8",art:'<path fill="#e894aa" d="M12 28c-5-4-7-10-6-15 6 1 10 5 12 11m-8 2c-4-5-5-11-3-16 7 2 11 7 12 13m33 5c5-4 7-10 6-15-6 1-10 5-12 11m8 2c4-5 5-11 3-16-7 2-11 7-12 13"/><path fill="#ea9bb0" d="M14 31c0-10 8-18 18-18s18 8 18 18v8c0 11-7 16-18 16s-18-5-18-16Z"/><ellipse cx="25" cy="33" rx="2.2" ry="3" fill="#514550"/><ellipse cx="39" cy="33" rx="2.2" ry="3" fill="#514550"/><path fill="#ffd1d1" d="M24 41c5-3 11-3 16 0-1 5-4 8-8 8s-7-3-8-8Z"/><path fill="none" stroke="#a65f78" stroke-width="1.5" stroke-linecap="round" d="M29 43c2 1 4 1 6 0"/><path fill="#eac878" d="m32 4 2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8Z"/>'},
+  {id:"ghost",bg:"#dce8f1",art:'<path fill="#8fb5c8" d="M14 29c0-11 7-19 18-19s18 8 18 19v24l-7-4-7 4-6-4-7 4-9-4z"/><path fill="#cbe0e5" d="M20 37c0-7 5-12 12-12s12 5 12 12v9c-3-2-5-2-7 0-3-2-6-2-9 0-3-2-5-2-8 0z"/><ellipse cx="26" cy="36" rx="2.4" ry="3.3" fill="#3e5661"/><ellipse cx="38" cy="36" rx="2.4" ry="3.3" fill="#3e5661"/><path fill="none" stroke="#547681" stroke-width="1.8" stroke-linecap="round" d="M28 44c2 2 6 2 8 0"/><path fill="#9a87c1" d="m42 8 2.2 4.4 4.8.7-3.5 3.4.8 4.8-4.3-2.3-4.3 2.3.8-4.8-3.5-3.4 4.8-.7Z"/><path fill="#e6a97b" d="m17 15 4-8 4 9z"/>'},
+  {id:"hedgehog",bg:"#f8e7ce",art:'<path fill="#bc8c5d" d="m11 34 2-17 8 8-1-14 10 10 5-14 5 15 10-8-1 15 8-5-4 18H14z"/><path fill="#e1ad78" d="M13 37c0-11 8-18 19-18s19 7 19 18v4c0 11-7 16-19 16s-19-5-19-16Z"/><path fill="#f3d2ad" d="M22 39c4-5 16-5 20 0-1 8-5 11-10 11s-9-3-10-11Z"/><circle cx="25" cy="33" r="2.1" fill="#483c35"/><circle cx="39" cy="33" r="2.1" fill="#483c35"/><circle cx="32" cy="40" r="2.5" fill="#634a3e"/><path fill="none" stroke="#634a3e" stroke-width="1.4" d="M20 31h10m4 0h10m-14 0h4m-14 0-4-2m28 2 4-2"/><path fill="#79a383" d="M47 12c3-5 7-5 9-4-1 5-4 8-9 8 0 3-2 5-4 6 0-4 1-7 4-10Z"/>'},
+  {id:"raccoon",bg:"#e4def0",art:'<path fill="#9b91ad" d="M14 25 12 10l13 7h14l13-7-2 15c4 5 5 10 4 16-2 11-10 17-22 17S12 52 10 41c-1-6 0-11 4-16Z"/><path fill="#5e586d" d="M15 30c6-5 12-5 17 1 5-6 11-6 17-1-1 8-6 12-17 12S16 38 15 30Z"/><ellipse cx="25" cy="32" rx="2.2" ry="2.8" fill="#fff1d5"/><ellipse cx="39" cy="32" rx="2.2" ry="2.8" fill="#fff1d5"/><path fill="#e4d7c2" d="M23 41c5-4 13-4 18 0-2 5-5 7-9 7s-7-2-9-7Z"/><path fill="#66566f" d="m32 39 3 3-3 2-3-2z"/><path fill="#d68eaa" d="M18 49h28l-4 8H22z"/><path fill="#f2cb7c" d="m44 10 2-5 2 5h5l-4 3 2 5-5-3-4 3 1-5-4-3z"/>'}
+];
+
+function getStoredReaderProfile() {
+  const lang = getCurrentLang();
+  const t = TRANSLATIONS[lang] || TRANSLATIONS.cs;
+  try {
+    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY_READER_PROFILE) || "{}");
+    return {
+      nickname: String(stored.nickname || t.profile_default_nickname),
+      avatar: READER_MASCOTS.some(mascot => mascot.id === stored.avatar) ? stored.avatar : "fox"
+    };
+  } catch (_) {
+    return { nickname: t.profile_default_nickname, avatar: "fox" };
+  }
+}
+
+function storeReaderProfile(profile) {
+  try { localStorage.setItem(STORAGE_KEY_READER_PROFILE, JSON.stringify(profile)); }
+  catch (error) { console.error("Profil se nepodařilo uložit.", error); }
+}
+
+function readerMascotLabel(id) {
+  const t = TRANSLATIONS[getCurrentLang()] || TRANSLATIONS.cs;
+  return t["avatar_" + id] || id;
+}
+
+function renderReaderMascot(id, className = "") {
+  const mascot = READER_MASCOTS.find(item => item.id === id) || READER_MASCOTS[0];
+  return '<svg class="reader-mascot ' + escapeHtml(className) + '" viewBox="0 0 64 64" role="img" aria-label="' + escapeHtml(readerMascotLabel(mascot.id)) + '">' +
+    '<circle cx="32" cy="32" r="31" fill="' + mascot.bg + '"/>' + mascot.art + '</svg>';
+}
+
+function renderHeaderProfileButton() {
+  const button = document.getElementById("user-profile-quick-btn");
+  const icon = document.getElementById("header-profile-mascot");
+  if (!button || !icon) return;
+  const profile = getStoredReaderProfile();
+  const t = TRANSLATIONS[getCurrentLang()] || TRANSLATIONS.cs;
+  icon.innerHTML = renderReaderMascot(profile.avatar, "header-mascot");
+  button.setAttribute("aria-label", (t.profile_open_account || "Otevřít účet") + ": " + profile.nickname);
+  button.title = profile.nickname;
+}
+
+function renderUserProfileSettings() {
+  const gallery = document.getElementById("profile-avatar-gallery");
+  const preview = document.getElementById("settings-profile-avatar");
+  const input = document.getElementById("profile-nickname-input");
+  if (!gallery && !preview && !input) return;
+  const profile = getStoredReaderProfile();
+  const t = TRANSLATIONS[getCurrentLang()] || TRANSLATIONS.cs;
+  if (input && document.activeElement !== input) input.value = profile.nickname;
+  if (preview) preview.innerHTML = renderReaderMascot(profile.avatar, "settings-mascot");
+  if (gallery) {
+    gallery.setAttribute("aria-label", t.profile_avatar_label || "Choose a character");
+    gallery.innerHTML = READER_MASCOTS.map(mascot =>
+      '<button type="button" class="profile-avatar-option ' + (profile.avatar === mascot.id ? 'is-selected' : '') +
+      '" data-avatar-id="' + mascot.id + '" aria-pressed="' + (profile.avatar === mascot.id) +
+      '" aria-label="' + escapeHtml(readerMascotLabel(mascot.id)) + '" title="' + escapeHtml(readerMascotLabel(mascot.id)) +
+      '" onclick="selectReaderMascot(\'' + mascot.id + '\')">' + renderReaderMascot(mascot.id, "gallery-mascot") +
+      '<span>' + escapeHtml(readerMascotLabel(mascot.id)) + '</span></button>'
+    ).join("");
+  }
+}
+
+function selectReaderMascot(id) {
+  if (!READER_MASCOTS.some(mascot => mascot.id === id)) return;
+  const profile = getStoredReaderProfile();
+  const input = document.getElementById("profile-nickname-input");
+  if (input && input.value.trim()) profile.nickname = input.value.trim();
+  profile.avatar = id;
+  storeReaderProfile(profile);
+  renderUserProfileSettings();
+  renderHeaderProfileButton();
+}
+
+function saveUserProfileSettings() {
+  const profile = getStoredReaderProfile();
+  const input = document.getElementById("profile-nickname-input");
+  const t = TRANSLATIONS[getCurrentLang()] || TRANSLATIONS.cs;
+  const nickname = input ? input.value.trim().slice(0, 32) : profile.nickname;
+  profile.nickname = nickname || t.profile_default_nickname;
+  storeReaderProfile(profile);
+  renderUserProfileSettings();
+  renderHeaderProfileButton();
+}
+
+function openSelfProfileModal() {
+  const modal = document.getElementById("self-profile-modal");
+  const content = document.getElementById("self-profile-content");
+  if (!modal || !content) return;
+  const profile = getStoredReaderProfile();
+  const reading = getCurrentReadingBook();
+  const t = TRANSLATIONS[getCurrentLang()] || TRANSLATIONS.cs;
+  let readingSummary = '<p class="profile-no-reading">' + escapeHtml(t.profile_no_reading) + '</p>';
+  if (reading) {
+    const today = localDateKey();
+    const yesterday = shiftLocalDate(today, -1);
+    const streak = (reading.lastReadDate === today || reading.lastReadDate === yesterday) ? Number(reading.streakCount) || 0 : 0;
+    readingSummary = '<div class="profile-reading-summary">' + readingBookCoverMarkup(reading) +
+      '<div><span>' + escapeHtml(t.profile_current_book) + '</span><strong>' + escapeHtml(reading.title) + '</strong>' +
+      '<small>' + escapeHtml(reading.author || "") + '</small>' +
+      '<em>' + renderFlameIcon("profile-flame-icon") + '<b>' + streak + '</b> ' + escapeHtml(t.reading_streak_suffix) + '</em></div></div>';
+  }
+  content.innerHTML = '<div class="self-profile-heading">' + renderReaderMascot(profile.avatar, "profile-mascot-large") +
+    '<div><h3 id="self-profile-title">' + escapeHtml(profile.nickname) + '</h3><p>' + escapeHtml(t.profile_account_subtitle) + '</p></div></div>' +
+    readingSummary;
+  modal.classList.remove("hidden");
+}
+
+function closeSelfProfileModal() {
+  const modal = document.getElementById("self-profile-modal");
+  if (modal) modal.classList.add("hidden");
+}
+
+function editSelfProfile() {
+  closeSelfProfileModal();
+  navigateTo("screen-settings");
+}
