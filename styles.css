@@ -2847,7 +2847,10 @@ button > .svg-icon {
 }
 
 /* Slimmer actions in the reading editor and saved-book details. */
+
+/* Keep the save and smaller cancel controls side by side. */
 .reading-modal-actions {
+  flex-direction: row;
   align-items: center;
   flex-wrap: nowrap;
   gap: 8px;
