@@ -2810,3 +2810,140 @@ button > .svg-icon {
   .self-profile-heading { gap: 10px; }
   .profile-mascot-large { width: 78px; height: 78px; flex-basis: 78px; }
 }
+
+
+/* Settings row stays readable on narrow screens. */
+.language-setting-item {
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+}
+.language-setting-item .setting-info {
+  flex: 1 1 100%;
+  width: 100%;
+  max-width: none;
+}
+.language-setting-item .chunky-select {
+  flex: 1 1 100%;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+@media (min-width: 560px) {
+  .language-setting-item {
+    align-items: center;
+    flex-wrap: nowrap;
+  }
+  .language-setting-item .setting-info {
+    flex: 1 1 auto;
+    width: auto;
+  }
+  .language-setting-item .chunky-select {
+    flex: 0 1 220px;
+    width: 220px;
+    max-width: 46%;
+  }
+}
+
+/* Slimmer actions in the reading editor and saved-book details. */
+.reading-modal-actions {
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+.modal-actions.reading-modal-actions .chunky-btn {
+  width: auto;
+  min-height: 40px;
+  padding: 8px 13px;
+  border-radius: 13px;
+  box-shadow: 0 2px 0 rgba(66, 88, 73, .2);
+  font-size: 13px;
+  line-height: 1.2;
+}
+.modal-actions.reading-modal-actions .primary-btn {
+  flex: 1 1 auto;
+}
+.modal-actions.reading-modal-actions .outline-btn {
+  flex: 0 0 94px;
+  min-width: 82px;
+}
+.kb-detail-actions {
+  align-items: center;
+  gap: 7px;
+}
+.kb-detail-actions .kb-detail-action {
+  flex: 1 1 125px;
+  min-height: 39px;
+  padding: 7px 10px;
+  border-radius: 11px;
+  box-shadow: 0 2px 0 rgba(66, 88, 73, .15);
+  font-size: 12px;
+  line-height: 1.2;
+}
+.kb-detail-actions .kb-detail-action[aria-label="Zavřít"] {
+  flex: 0 0 96px;
+  min-width: 82px;
+}
+#modal-actions-container .chunky-btn {
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 13px;
+  box-shadow: 0 2px 0 rgba(66, 88, 73, .18);
+  font-size: 13px;
+}
+
+/* Camera fallback controls and saved-book feedback. */
+.scanner-actions {
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.scan-image-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+#scan-from-image-btn {
+  min-height: 38px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  box-shadow: 0 2px 0 rgba(66, 88, 73, .17);
+  font-size: 13px;
+}
+@keyframes book-save-impact {
+  0%, 100% { transform: translateX(0) translateY(0) rotate(0) scale(1); }
+  14% { transform: translateX(-5px) rotate(-1deg); }
+  28% { transform: translateX(5px) rotate(1deg); }
+  44% { transform: translateX(-3px) translateY(-3px) rotate(-.5deg); }
+  60% { transform: translateX(3px) translateY(-2px) rotate(.5deg); }
+  78% { transform: translateY(-2px) scale(1.015); }
+}
+.book-save-impact {
+  animation: book-save-impact .62s cubic-bezier(.36,.07,.19,.97) both;
+  outline: 3px solid rgba(129, 180, 151, .58);
+  outline-offset: 2px;
+}
+:root[data-theme="dark"] .book-save-impact {
+  outline-color: rgba(161, 204, 184, .62);
+}
+:root[data-theme="dark"] .menu-buttons-stack > .rect-btn {
+  border: 1.5px solid var(--menu-accent) !important;
+}
+:root[data-theme="dark"] .menu-buttons-stack > .rect-btn .btn-icon {
+  border: 1px solid var(--menu-accent);
+}
+:root[data-theme="dark"] .quote-text,
+:root[data-theme="dark"] .quote-author {
+  text-shadow: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .book-save-impact { animation: none; outline: 2px solid rgba(129, 180, 151, .5); }
+}
