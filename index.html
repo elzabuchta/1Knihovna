@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#eff2e6">
   <title>Knihovníček</title>
-  <link rel="stylesheet" href="styles.css?v=20261128-reading">
+  <link rel="stylesheet" href="styles.css?v=20261128-polish">
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 </head>
 <body>
@@ -23,7 +23,10 @@
           <h1 class="app-title">Knihovníček</h1>
         </div>
         <div class="header-right">
-          <button id="settings-quick-btn" class="icon-btn settings-quick-btn" type="button" onclick="navigateTo('screen-settings')" aria-label="Otevřít nastavení" title="Nastavení"><svg class="svg-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.95s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></button>
+          <button id="user-profile-quick-btn" class="icon-btn user-profile-quick-btn" type="button" onclick="openSelfProfileModal()" aria-label="Otevřít účet" title="Můj účet">
+            <span id="header-profile-mascot" class="header-profile-mascot" aria-hidden="true"></span>
+          </button>
+          <button id="settings-quick-btn" class="icon-btn settings-quick-btn" type="button" onclick="navigateTo('screen-settings')" aria-label="Otevřít nastavení" title="Nastavení"><svg class="svg-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M19.14 12.94c.04-.3.06-.61.07-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.95s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></button>
         </div>
       </div>
     </header>
@@ -385,6 +388,27 @@
           <h2 data-i18n="settings_header">Nastavení</h2>
         </div>
 
+        <div class="settings-card profile-settings-card">
+          <div class="profile-settings-heading">
+            <div>
+              <h3 data-i18n="profile_settings_title">Moje postavička</h3>
+              <p data-i18n="profile_settings_hint">Vyber si maskota a přezdívku pro svůj účet.</p>
+            </div>
+          </div>
+          <div class="profile-settings-main">
+            <div id="settings-profile-avatar" class="settings-profile-avatar" aria-hidden="true"></div>
+            <div class="profile-nickname-field">
+              <label class="setting-title" for="profile-nickname-input" data-i18n="profile_nickname_label">Přezdívka</label>
+              <input id="profile-nickname-input" class="chunky-input" type="text" maxlength="32" autocomplete="nickname" data-i18n-placeholder="profile_nickname_placeholder" placeholder="Např. Knižní víla" onkeydown="if(event.key==='Enter'){event.preventDefault();saveUserProfileSettings();}">
+              <button type="button" class="profile-save-btn" onclick="saveUserProfileSettings()" data-i18n="profile_save_button">Uložit přezdívku</button>
+            </div>
+          </div>
+          <div class="profile-avatar-picker">
+            <h4 data-i18n="profile_avatar_label">Vyber postavičku</h4>
+            <div id="profile-avatar-gallery" class="profile-avatar-gallery" role="group" aria-label="Výběr postavičky"></div>
+          </div>
+        </div>
+
         <div class="settings-card">
           <!-- Theme Setting -->
           <div class="setting-item">
@@ -530,19 +554,13 @@
 
             <div class="library-art-settings">
               <span class="input-label">Vyberte ikonku z galerie</span>
-              <div class="library-icon-gallery" role="group" aria-label="Ikonky knihovny">
-                <button type="button" class="library-icon-choice is-selected" data-library-icon="folder" onclick="selectLibraryIcon('folder')">
-                  <svg class="svg-icon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M3 6h7l2 2h9v11H3z"/></svg><span>Složka</span>
-                </button>
-                <button type="button" class="library-icon-choice" data-library-icon="book" onclick="selectLibraryIcon('book')">
-                  <svg class="svg-icon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M5 3.5h13a2 2 0 0 1 2 2v15H7a2 2 0 0 1-2-2zM5 18.5a2 2 0 0 1 2-2h13M9 7h7"/></svg><span>Kniha</span>
-                </button>
-                <button type="button" class="library-icon-choice" data-library-icon="star" onclick="selectLibraryIcon('star')">
-                  <svg class="svg-icon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"/></svg><span>Hvězda</span>
-                </button>
-                <button type="button" class="library-icon-choice" data-library-icon="leaf" onclick="selectLibraryIcon('leaf')">
-                  <svg class="svg-icon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M20 4c-9 0-14 3.4-14 10a6 6 0 0 0 6 6c6.6 0 8-7 8-16ZM4 21l9-9"/></svg><span>List</span>
-                </button>
+              <div class="library-icon-gallery library-color-gallery" role="group" aria-label="Pastelová barva knihovny">
+                <button type="button" class="library-icon-choice library-color-choice is-selected" data-library-color="green" onclick="selectLibraryIcon('green')" aria-label="Zelená" title="Zelená"><span class="library-color-swatch" style="--swatch-color:#afd0a5"></span><span class="visually-hidden">Zelená</span></button>
+                <button type="button" class="library-icon-choice library-color-choice" data-library-color="pink" onclick="selectLibraryIcon('pink')" aria-label="Růžová" title="Růžová"><span class="library-color-swatch" style="--swatch-color:#e8a7bb"></span><span class="visually-hidden">Růžová</span></button>
+                <button type="button" class="library-icon-choice library-color-choice" data-library-color="blue" onclick="selectLibraryIcon('blue')" aria-label="Modrá" title="Modrá"><span class="library-color-swatch" style="--swatch-color:#9fc5df"></span><span class="visually-hidden">Modrá</span></button>
+                <button type="button" class="library-icon-choice library-color-choice" data-library-color="yellow" onclick="selectLibraryIcon('yellow')" aria-label="Žlutá" title="Žlutá"><span class="library-color-swatch" style="--swatch-color:#ecd17d"></span><span class="visually-hidden">Žlutá</span></button>
+                <button type="button" class="library-icon-choice library-color-choice" data-library-color="orange" onclick="selectLibraryIcon('orange')" aria-label="Oranžová" title="Oranžová"><span class="library-color-swatch" style="--swatch-color:#efb27b"></span><span class="visually-hidden">Oranžová</span></button>
+                <button type="button" class="library-icon-choice library-color-choice" data-library-color="purple" onclick="selectLibraryIcon('purple')" aria-label="Fialová" title="Fialová"><span class="library-color-swatch" style="--swatch-color:#c0adde"></span><span class="visually-hidden">Fialová</span></button>
               </div>
 
               <label class="library-file-picker">
@@ -634,6 +652,21 @@
     </div>
 
 
+
+    <!-- LOCAL USER PROFILE -->
+    <div id="self-profile-modal" class="modal-overlay hidden">
+      <div class="modal-card chunky-modal self-profile-card" role="dialog" aria-modal="true" aria-labelledby="self-profile-title">
+        <button type="button" class="reading-close-btn self-profile-close" onclick="closeSelfProfileModal()" aria-label="Zavřít">
+          <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+        <div id="self-profile-content"></div>
+        <div class="modal-actions self-profile-actions">
+          <button type="button" class="chunky-btn primary-btn small-btn" onclick="editSelfProfile()" data-i18n="profile_edit_button">Upravit profil</button>
+          <button type="button" class="chunky-btn outline-btn small-btn" onclick="closeSelfProfileModal()" data-i18n="reading_book_cancel">Zavřít</button>
+        </div>
+      </div>
+    </div>
+
     <!-- CURRENT READING: FLOATING ACTION -->
     <button id="reading-fab" class="reading-fab" type="button" onclick="openReadingModal()" aria-label="Nastavit právě čtenou knihu" title="Právě čtu">
       <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v17H6.5A2.5 2.5 0 0 0 4 22V5.5Zm16 0A2.5 2.5 0 0 0 17.5 3H12v17h5.5a2.5 2.5 0 0 1 2.5 2V5.5ZM7 7h2m-2 3h2m6-3h2m-2 3h2"/></svg>
@@ -653,7 +686,8 @@
         </div>
         <form id="reading-book-form" class="reading-book-form" onsubmit="saveCurrentReadingBook(event)">
           <label class="input-label" for="reading-book-name" data-i18n="reading_book_name">Název knihy</label>
-          <input id="reading-book-name" class="chunky-input" type="text" maxlength="180" required data-i18n-placeholder="reading_book_name_placeholder" placeholder="Např. Malý princ">
+          <input id="reading-book-name" class="chunky-input" type="text" maxlength="180" required autocomplete="off" oninput="handleCurrentReadingTitleInput(event)" data-i18n-placeholder="reading_book_name_placeholder" placeholder="Např. Malý princ">
+          <div id="reading-book-suggestions" class="reading-book-suggestions hidden" role="listbox" aria-label="Návrhy knih"></div>
           <label class="input-label" for="reading-book-author" data-i18n="reading_book_author">Autor</label>
           <input id="reading-book-author" class="chunky-input" type="text" maxlength="140" data-i18n-placeholder="reading_book_author_placeholder" placeholder="Jméno autora">
           <label class="input-label" for="reading-book-isbn" data-i18n="reading_book_isbn">ISBN (nepovinné)</label>
@@ -685,6 +719,6 @@
 
   </div>
 
-  <script src="script.js?v=20261128-reading"></script>
+  <script src="script.js?v=20261128-polish"></script>
 </body>
 </html>
