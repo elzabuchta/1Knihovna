@@ -154,7 +154,11 @@ function detectBookGenre(title = '', author = '', description = '') {
 
 let html5QrCode = null;
 let isScannerRunning = false;
+let isScannerStarting = false;
+let scannerStartToken = 0;
+let scannerLibraryRetryCount = 0;
 let isProcessingScan = false;
+let isbnSearchInProgress = false;
 let currentScannedBook = null;
 
 // Array of inspiring literary quotes for cycling on banner click
@@ -281,6 +285,13 @@ const TRANSLATIONS = {
     scanner_header: "Skener & Zadání ISBN",
     camera_loading: "Načítám fotoaparát...",
     toggle_camera: "Vypnout / Zapnout kameru",
+    scan_from_image: "Naskenovat z obrázku",
+    scan_image_error: "Na obrázku se nepodařilo přečíst platné ISBN.",
+    invalid_isbn: "Zadejte platné ISBN-10 nebo ISBN-13 včetně kontrolní číslice.",
+    camera_ready: "Namiřte fotoaparát na čárový kód knihy.",
+    camera_off: "Fotoaparát je vypnutý.",
+    camera_unavailable: "Kamera není dostupná. Zadejte ISBN ručně nebo vyberte obrázek kódu.",
+    scan_image_loading: "Čtu kód z obrázku...",
     or_manual: "nebo zadejte ručně",
     isbn_label: "Číslo ISBN nebo EAN kód:",
     search_btn: "Hledat",
@@ -394,6 +405,13 @@ const TRANSLATIONS = {
     scanner_header: "Skaner i Wprowadzanie ISBN",
     camera_loading: "Ładowanie aparatu...",
     toggle_camera: "Włącz / Wyłącz aparat",
+    scan_from_image: "Skanuj z obrazu",
+    scan_image_error: "Nie udało się odczytać prawidłowego ISBN z obrazu.",
+    invalid_isbn: "Wpisz prawidłowy ISBN-10 lub ISBN-13 z cyfrą kontrolną.",
+    camera_ready: "Skieruj aparat na kod kreskowy książki.",
+    camera_off: "Aparat jest wyłączony.",
+    camera_unavailable: "Aparat jest niedostępny. Wpisz ISBN ręcznie lub wybierz obraz kodu.",
+    scan_image_loading: "Odczytywanie kodu z obrazu...",
     or_manual: "lub wpisz ręcznie",
     isbn_label: "Numer ISBN lub kod EAN:",
     search_btn: "Szukaj",
@@ -507,6 +525,13 @@ const TRANSLATIONS = {
     scanner_header: "Scanner & ISBN Input",
     camera_loading: "Loading camera...",
     toggle_camera: "Turn Camera Off / On",
+    scan_from_image: "Scan from image",
+    scan_image_error: "Could not read a valid ISBN from this image.",
+    invalid_isbn: "Enter a valid ISBN-10 or ISBN-13 with its check digit.",
+    camera_ready: "Point the camera at the book barcode.",
+    camera_off: "Camera is off.",
+    camera_unavailable: "Camera is unavailable. Enter the ISBN manually or choose a barcode image.",
+    scan_image_loading: "Reading code from image...",
     or_manual: "or enter manually",
     isbn_label: "ISBN or EAN barcode number:",
     search_btn: "Search",
@@ -1010,105 +1035,234 @@ function stopScannerAndGoHome() {
 
 // --- BARCODE CAMERA SCANNER ---
 
-function startCameraScanner() {
-  const statusElem = document.getElementById('camera-status');
-  if (typeof Html5Qrcode === 'undefined') {
-    if (statusElem) statusElem.innerText = 'Načítám skener...';
-    setTimeout(startCameraScanner, 500);
+function getIsbnScannerFormats() {
+  if (typeof Html5QrcodeSupportedFormats === "undefined") return [];
+  const formats = Html5QrcodeSupportedFormats;
+  return ["EAN_13", "EAN_8", "UPC_A", "UPC_E", "CODE_128", "QR_CODE"]
+    .map(name => formats[name])
+    .filter(value => Number.isInteger(value));
+}
+
+function makeIsbnScanner() {
+  const formats = getIsbnScannerFormats();
+  const config = formats.length ? { formatsToSupport: formats } : {};
+  return new Html5Qrcode("reader", config);
+}
+
+function getIsbnScannerConfig() {
+  const viewportWidth = Math.max(240, Math.floor(document.getElementById("reader")?.clientWidth || 360));
+  const viewportHeight = Math.max(180, Math.floor(document.getElementById("reader")?.clientHeight || 270));
+  return {
+    fps: 10,
+    qrbox: (width, height) => ({
+      width: Math.max(220, Math.min(width - 16, 480)),
+      height: Math.max(72, Math.min(Math.floor(height * 0.48), 132))
+    }),
+    aspectRatio: Math.min(1.6, viewportWidth / viewportHeight)
+  };
+}
+
+function isScannerScreenActive() {
+  return Boolean(document.getElementById("screen-scanner")?.classList.contains("active"));
+}
+
+function setCameraStatus(messageKey) {
+  const statusElem = document.getElementById("camera-status");
+  const t = TRANSLATIONS[getCurrentLang()] || TRANSLATIONS.cs;
+  if (statusElem) statusElem.innerText = t[messageKey] || messageKey;
+}
+
+async function startCameraScanner() {
+  if (isScannerRunning || isScannerStarting) return;
+  if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+    setCameraStatus("camera_unavailable");
     return;
   }
 
-  if (isScannerRunning) return;
-
-  if (!html5QrCode) {
-    html5QrCode = new Html5Qrcode("reader");
+  if (typeof Html5Qrcode === "undefined") {
+    if (scannerLibraryRetryCount < 12) {
+      scannerLibraryRetryCount += 1;
+      setCameraStatus("camera_loading");
+      window.setTimeout(startCameraScanner, 400);
+    } else {
+      scannerLibraryRetryCount = 0;
+      setCameraStatus("camera_unavailable");
+    }
+    return;
   }
 
-  const config = {
-    fps: 10,
-    qrbox: { width: 260, height: 160 },
-    aspectRatio: 1.33333
-  };
+  scannerLibraryRetryCount = 0;
+  if (!html5QrCode) html5QrCode = makeIsbnScanner();
 
-  html5QrCode.start(
-    { facingMode: "environment" },
-    config,
-    onBarcodeScanned,
-    onBarcodeScanError
-  ).then(() => {
-    isScannerRunning = true;
-    if (statusElem) statusElem.innerText = 'Namiřte fotoaparát na čárový kód (ISBN)';
-  }).catch(err => {
-    console.warn("Camera start failed:", err);
+  const requestToken = ++scannerStartToken;
+  const config = getIsbnScannerConfig();
+  let started = false;
+  let lastError = null;
+  isScannerStarting = true;
+
+  try {
+    await html5QrCode.start(
+      { facingMode: { ideal: "environment" } },
+      config,
+      onBarcodeScanned,
+      onBarcodeScanError
+    );
+    started = true;
+  } catch (error) {
+    lastError = error;
+    if (requestToken === scannerStartToken && typeof Html5Qrcode.getCameras === "function") {
+      try {
+        const cameras = await Html5Qrcode.getCameras();
+        for (const camera of cameras || []) {
+          if (!camera || !camera.id) continue;
+          if (requestToken !== scannerStartToken) break;
+          try {
+            await html5QrCode.start(camera.id, config, onBarcodeScanned, onBarcodeScanError);
+            started = true;
+            break;
+          } catch (cameraError) {
+            lastError = cameraError;
+          }
+        }
+      } catch (cameraListError) {
+        lastError = cameraListError;
+      }
+    }
+  }
+
+  if (!started) {
+    isScannerStarting = false;
     isScannerRunning = false;
-    if (statusElem) statusElem.innerText = 'Fotoaparát nedostupný. Použijte ruční zadání ISBN.';
-  });
+    console.warn("Camera start failed:", lastError);
+    if (requestToken === scannerStartToken) setCameraStatus("camera_unavailable");
+    return;
+  }
+
+  if (requestToken !== scannerStartToken || !isScannerScreenActive()) {
+    try { await html5QrCode.stop(); } catch (_) {}
+    isScannerStarting = false;
+    isScannerRunning = false;
+    return;
+  }
+
+  isScannerStarting = false;
+  isScannerRunning = true;
+  setCameraStatus("camera_ready");
 }
 
-function stopCameraScanner() {
-  if (html5QrCode && isScannerRunning) {
-    html5QrCode.stop().then(() => {
-      isScannerRunning = false;
-      const statusElem = document.getElementById('camera-status');
-      if (statusElem) statusElem.innerText = 'Fotoaparát vypnut.';
-    }).catch(err => {
-      isScannerRunning = false;
-    });
+async function stopCameraScanner() {
+  scannerStartToken += 1;
+  if (!html5QrCode || !isScannerRunning) {
+    isScannerRunning = false;
+    return;
+  }
+  try {
+    await html5QrCode.stop();
+  } catch (error) {
+    console.warn("Camera stop failed:", error);
+  } finally {
+    isScannerRunning = false;
+    isScannerStarting = false;
   }
 }
 
-function toggleCamera() {
-  if (isScannerRunning) {
-    stopCameraScanner();
+async function toggleCamera() {
+  if (isScannerRunning || isScannerStarting) {
+    await stopCameraScanner();
+    if (isScannerScreenActive()) setCameraStatus("camera_off");
   } else {
-    startCameraScanner();
+    await startCameraScanner();
   }
 }
 
-function onBarcodeScanned(decodedText, decodedResult) {
-  if (isProcessingScan) return;
+function onBarcodeScanned(decodedText) {
+  if (isProcessingScan || isbnSearchInProgress) return;
   const cleanIsbn = normalizeIsbn(decodedText);
-  if (isValidIsbn(cleanIsbn)) {
-    isProcessingScan = true;
-    if (navigator.vibrate) navigator.vibrate(100);
-    processIsbnSearch(cleanIsbn);
-  }
+  if (!isValidIsbn(cleanIsbn)) return;
+  isProcessingScan = true;
+  if (navigator.vibrate) navigator.vibrate(100);
+  stopCameraScanner().finally(() => processIsbnSearch(cleanIsbn));
 }
 
-function onBarcodeScanError(errorMessage) {}
+function onBarcodeScanError() {}
+
+async function handleBarcodeImageFile(event) {
+  const input = event && event.target;
+  const file = input && input.files && input.files[0];
+  if (!file) return;
+
+  if (!file.type || !file.type.startsWith("image/")) {
+    setCameraStatus("scan_image_error");
+    input.value = "";
+    return;
+  }
+  if (typeof Html5Qrcode === "undefined") {
+    setCameraStatus("camera_unavailable");
+    input.value = "";
+    return;
+  }
+
+  await stopCameraScanner();
+  try {
+    if (!html5QrCode) html5QrCode = makeIsbnScanner();
+    setCameraStatus("scan_image_loading");
+    const decodedText = await html5QrCode.scanFile(file, false);
+    const cleanIsbn = normalizeIsbn(decodedText);
+    if (!isValidIsbn(cleanIsbn)) {
+      setCameraStatus("scan_image_error");
+      return;
+    }
+    isProcessingScan = true;
+    await processIsbnSearch(cleanIsbn);
+  } catch (error) {
+    console.info("Image barcode scan did not find an ISBN.", error);
+    setCameraStatus("scan_image_error");
+  } finally {
+    input.value = "";
+  }
+}
 
 function normalizeIsbn(inputStr) {
-  if (!inputStr) return '';
-  // Strip words like ISBN, ISBN-10, ISBN-13, EAN, brackets, hyphens, spaces, colons
-  let cleaned = inputStr
-    .replace(/^(?:ISBN(?:-1[03])?|EAN)[-:\s]*/i, '')
-    .replace(/[^0-9Xx]/g, '')
+  if (!inputStr) return "";
+  return String(inputStr)
+    .trim()
+    .replace(/^(?:ISBN(?:-1[03])?|EAN)[-:\s]*/i, "")
+    .replace(/[^0-9Xx]/g, "")
     .toUpperCase();
-  return cleaned;
 }
 
 function convertIsbnTo13(inputIsbn) {
-  if (!inputIsbn) return '';
   const clean = normalizeIsbn(inputIsbn);
-  if (clean.length === 13) {
-    return clean;
+  if (!isValidIsbn(clean)) return "";
+  if (clean.length === 13) return clean;
+
+  const prefixAndBody = "978" + clean.slice(0, 9);
+  let sum = 0;
+  for (let index = 0; index < prefixAndBody.length; index += 1) {
+    sum += Number(prefixAndBody[index]) * (index % 2 === 0 ? 1 : 3);
   }
-  if (clean.length === 10) {
-    const raw = '978' + clean.substring(0, 9);
-    let sum = 0;
-    for (let i = 0; i < 12; i++) {
-      const digit = parseInt(raw.charAt(i), 10);
-      sum += (i % 2 === 0) ? digit : digit * 3;
-    }
-    const checkDigit = (10 - (sum % 10)) % 10;
-    return raw + checkDigit;
-  }
-  return clean;
+  const checkDigit = (10 - (sum % 10)) % 10;
+  return prefixAndBody + String(checkDigit);
 }
 
 function isValidIsbn(isbn) {
   const clean = normalizeIsbn(isbn);
-  return clean.length === 10 || clean.length === 13;
+  if (/^\d{9}[\dX]$/.test(clean)) {
+    let sum = 0;
+    for (let index = 0; index < 10; index += 1) {
+      const value = clean[index] === "X" ? 10 : Number(clean[index]);
+      sum += value * (10 - index);
+    }
+    return sum % 11 === 0;
+  }
+  if (/^\d{13}$/.test(clean) && /^(978|979)/.test(clean)) {
+    let sum = 0;
+    for (let index = 0; index < 12; index += 1) {
+      sum += Number(clean[index]) * (index % 2 === 0 ? 1 : 3);
+    }
+    return (10 - (sum % 10)) % 10 === Number(clean[12]);
+  }
+  return false;
 }
 
 function matchesTargetIsbn(isbnArray, targetIsbn13) {
@@ -1151,21 +1305,17 @@ function switchSearchMode(mode) {
 
 function handleManualIsbnSubmit(event) {
   event.preventDefault();
-  const inputElem = document.getElementById('isbn-input');
-  if (!inputElem) return;
+  const inputElem = document.getElementById("isbn-input");
+  if (!inputElem || isbnSearchInProgress) return;
 
-  const rawValue = inputElem.value.trim();
-  const cleanIsbn = normalizeIsbn(rawValue);
-
-  if (!cleanIsbn || !isValidIsbn(cleanIsbn)) {
-    alert("Zadejte prosím platné 10místné nebo 13místné ISBN (např. 978-80-257-0367-0 nebo 8025703670).");
+  const cleanIsbn = normalizeIsbn(inputElem.value);
+  if (!isValidIsbn(cleanIsbn)) {
+    const t = TRANSLATIONS[getCurrentLang()] || TRANSLATIONS.cs;
+    showErrorModal(t.invalid_isbn);
     return;
   }
 
-  // Ensure camera scanning doesn't conflict
-  stopCameraScanner();
-
-  processIsbnSearch(cleanIsbn);
+  stopCameraScanner().finally(() => processIsbnSearch(cleanIsbn));
 }
 
 async function handleTitleSearchSubmit(event) {
@@ -1380,28 +1530,31 @@ function saveSelectedEdition(idx) {
 // --- BOOK LOOKUP ENGINE ---
 
 async function processIsbnSearch(isbn) {
+  if (isbnSearchInProgress) return;
+  const cleanIsbn = normalizeIsbn(isbn);
   const lang = getCurrentLang();
   const t = TRANSLATIONS[lang] || TRANSLATIONS.cs;
+
+  if (!isValidIsbn(cleanIsbn)) {
+    isProcessingScan = false;
+    showErrorModal(t.invalid_isbn);
+    return;
+  }
+
+  isbnSearchInProgress = true;
+  isProcessingScan = true;
   showLoadingModal(t.loading_text);
 
   try {
-    let book = await fetchBookFromKnihovnyCz(isbn);
-
+    let book = await fetchBookFromKnihovnyCz(cleanIsbn);
     if (!book || !book.title) {
-      const fallbackBook = await fetchBookFromGoogleBooks(isbn);
-      if (fallbackBook && fallbackBook.title) {
-        book = mergeBookData(book, fallbackBook);
-      }
+      const [googleBook, openLibBook] = await Promise.all([
+        fetchBookFromGoogleBooks(cleanIsbn),
+        fetchBookFromOpenLibrary(cleanIsbn)
+      ]);
+      if (googleBook && googleBook.title) book = mergeBookData(book, googleBook);
+      if (openLibBook && openLibBook.title) book = mergeBookData(book, openLibBook);
     }
-
-    if (!book || !book.title) {
-      const openLibBook = await fetchBookFromOpenLibrary(isbn);
-      if (openLibBook && openLibBook.title) {
-        book = mergeBookData(book, openLibBook);
-      }
-    }
-
-    hideLoadingModal();
 
     if (book && book.title) {
       currentScannedBook = book;
@@ -1410,8 +1563,12 @@ async function processIsbnSearch(isbn) {
       showErrorModal(t.error_unfound);
     }
   } catch (error) {
-    hideLoadingModal();
+    console.warn("ISBN lookup failed:", error);
     showErrorModal(t.error_unfound);
+  } finally {
+    hideLoadingModal();
+    isbnSearchInProgress = false;
+    isProcessingScan = false;
   }
 }
 
@@ -1512,13 +1669,25 @@ async function fetchBookFromKnihovnyCz(inputIsbn) {
   return null;
 }
 
+async function fetchJsonWithTimeout(url, timeoutMs = 9000) {
+  const controller = new AbortController();
+  const timeoutId = window.setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetch(url, { signal: controller.signal });
+    if (!response.ok) return null;
+    return await response.json();
+  } finally {
+    window.clearTimeout(timeoutId);
+  }
+}
+
 async function fetchBookFromGoogleBooks(isbn) {
   try {
-    const url = `https://www.googleapis.com/books/v1/volumes?q=isbn:${encodeURIComponent(isbn)}`;
-    const response = await fetch(url);
-    if (!response.ok) return null;
-
-    const data = await response.json();
+    const normalized = normalizeIsbn(isbn);
+    const queryIsbn = convertIsbnTo13(normalized) || normalized;
+    const url = `https://www.googleapis.com/books/v1/volumes?q=isbn:${encodeURIComponent(queryIsbn)}`;
+    const data = await fetchJsonWithTimeout(url);
+    if (!data) return null;
     if (data && data.items && data.items.length > 0) {
       const info = data.items[0].volumeInfo;
       let cover = info.imageLinks ? (info.imageLinks.thumbnail || info.imageLinks.smallThumbnail || '').replace('http://', 'https://') : '';
@@ -1540,11 +1709,10 @@ async function fetchBookFromGoogleBooks(isbn) {
 
 async function fetchBookFromOpenLibrary(isbn) {
   try {
-    const url = `https://openlibrary.org/api/books?bibkeys=ISBN:${encodeURIComponent(isbn)}&format=json&jscmd=data`;
-    const response = await fetch(url);
-    if (!response.ok) return null;
-
-    const data = await response.json();
+    const normalized = normalizeIsbn(isbn);
+    const url = `https://openlibrary.org/api/books?bibkeys=ISBN:${encodeURIComponent(normalized)}&format=json&jscmd=data`;
+    const data = await fetchJsonWithTimeout(url);
+    if (!data) return null;
     const key = `ISBN:${isbn}`;
     if (data && data[key]) {
       const bookData = data[key];
@@ -1729,7 +1897,7 @@ const LIBRARY_COLOR_PALETTE = {
 
 function renderLibraryPresetIcon(icon) {
   const paths = {
-    folder: '<path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M3 6h7l2 2h9v11H3z"/>',
+    folder: '<path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M3 5h18v3H3zM4 10h4v8H4zM10 9h4v9h-4zM16 11h4v7h-4zM2 21h20"/>',
     book: '<path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M5 3.5h13a2 2 0 0 1 2 2v15H7a2 2 0 0 1-2-2zM5 18.5a2 2 0 0 1 2-2h13M9 7h7"/>',
     star: '<path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"/>',
     leaf: '<path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M20 4c-9 0-14 3.4-14 10a6 6 0 0 0 6 6c6.6 0 8-7 8-16ZM4 21l9-9"/>'
@@ -1981,6 +2149,14 @@ function saveStoredBooks(books) {
   }
 }
 
+function animateBookSaved(element) {
+  if (!element) return;
+  element.classList.remove("book-save-impact");
+  void element.offsetWidth;
+  element.classList.add("book-save-impact");
+  window.setTimeout(() => element.classList.remove("book-save-impact"), 760);
+}
+
 function saveCurrentBook(isDuplicateAllowed = false) {
   if (!currentScannedBook) return;
 
@@ -2011,6 +2187,8 @@ function saveCurrentBook(isDuplicateAllowed = false) {
 
   discardCurrentBook();
   openSpecificLibrary(targetLibId);
+  const savedCard = document.querySelector('#books-list [data-book-id="' + newEntry.id + '"]');
+  animateBookSaved(savedCard);
 }
 
 function toggleBookFavorite(bookId, event) {
@@ -2356,7 +2534,7 @@ function renderLibrary() {
     const isManualSort = currentLibrarySortMode === 'manual';
 
     html += `
-      <div class="book-card" ${anchorAttr}>
+      <div class="book-card" data-book-id="${escapeHtml(book.id)}" ${anchorAttr}>
         ${coverHtml}
         <div class="book-info">
           <div class="book-title">${escapeHtml(book.title || 'Neznámý název')}</div>
@@ -3777,6 +3955,7 @@ function saveCurrentReadingBook(event) {
   readingSelectedEdition = null;
   closeReadingModal();
   renderCurrentReadingBook();
+  animateBookSaved(document.getElementById("currently-reading-card"));
   if (!sameBook && next.lastPromptDate !== localDateKey()) setTimeout(showReadingPrompt, 250);
 }
 
