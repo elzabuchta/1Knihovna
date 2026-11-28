@@ -155,6 +155,7 @@ function detectBookGenre(title = '', author = '', description = '') {
 let html5QrCode = null;
 let isScannerRunning = false;
 let isScannerStarting = false;
+let cameraRequestedOn = false;
 let scannerStartToken = 0;
 let scannerLibraryRetryCount = 0;
 let isProcessingScan = false;
@@ -291,6 +292,15 @@ const TRANSLATIONS = {
     camera_ready: "Namiřte fotoaparát na čárový kód knihy.",
     camera_off: "Fotoaparát je vypnutý.",
     camera_unavailable: "Kamera není dostupná. Zadejte ISBN ručně nebo vyberte obrázek kódu.",
+    camera_secure: "Kamera funguje pouze na zabezpečené stránce HTTPS.",
+    camera_api_unavailable: "Tento prohlížeč nepodporuje přístup ke kameře.",
+    camera_library_unavailable: "Skener se nenačetl. Zkontrolujte připojení a zkuste to znovu.",
+    camera_permission_denied: "Povolte aplikaci přístup ke kameře v nastavení prohlížeče a zkuste to znovu.",
+    camera_not_found: "V zařízení se nenašla dostupná kamera.",
+    camera_in_use: "Kameru používá jiná aplikace. Zavřete ji a zkuste to znovu.",
+    camera_start_failed: "Kameru se nepodařilo spustit. Zkuste ji vypnout a znovu zapnout.",
+    camera_turn_on: "Zapnout kameru",
+    camera_turn_off: "Vypnout kameru",
     scan_image_loading: "Čtu kód z obrázku...",
     or_manual: "nebo zadejte ručně",
     isbn_label: "Číslo ISBN nebo EAN kód:",
@@ -411,6 +421,15 @@ const TRANSLATIONS = {
     camera_ready: "Skieruj aparat na kod kreskowy książki.",
     camera_off: "Aparat jest wyłączony.",
     camera_unavailable: "Aparat jest niedostępny. Wpisz ISBN ręcznie lub wybierz obraz kodu.",
+    camera_secure: "Aparat działa tylko na bezpiecznej stronie HTTPS.",
+    camera_api_unavailable: "Ta przeglądarka nie obsługuje dostępu do aparatu.",
+    camera_library_unavailable: "Nie udało się wczytać skanera. Sprawdź połączenie i spróbuj ponownie.",
+    camera_permission_denied: "Zezwól aplikacji na dostęp do aparatu w ustawieniach przeglądarki i spróbuj ponownie.",
+    camera_not_found: "Nie znaleziono dostępnego aparatu w urządzeniu.",
+    camera_in_use: "Aparat jest używany przez inną aplikację. Zamknij ją i spróbuj ponownie.",
+    camera_start_failed: "Nie udało się uruchomić aparatu. Wyłącz go i włącz ponownie.",
+    camera_turn_on: "Włącz aparat",
+    camera_turn_off: "Wyłącz aparat",
     scan_image_loading: "Odczytywanie kodu z obrazu...",
     or_manual: "lub wpisz ręcznie",
     isbn_label: "Numer ISBN lub kod EAN:",
@@ -531,6 +550,15 @@ const TRANSLATIONS = {
     camera_ready: "Point the camera at the book barcode.",
     camera_off: "Camera is off.",
     camera_unavailable: "Camera is unavailable. Enter the ISBN manually or choose a barcode image.",
+    camera_secure: "Camera access requires a secure HTTPS page.",
+    camera_api_unavailable: "This browser does not support camera access.",
+    camera_library_unavailable: "The scanner could not load. Check your connection and try again.",
+    camera_permission_denied: "Allow camera access in your browser settings, then try again.",
+    camera_not_found: "No available camera was found on this device.",
+    camera_in_use: "The camera is being used by another app. Close it and try again.",
+    camera_start_failed: "The camera could not start. Turn it off and on again.",
+    camera_turn_on: "Turn camera on",
+    camera_turn_off: "Turn camera off",
     scan_image_loading: "Reading code from image...",
     or_manual: "or enter manually",
     isbn_label: "ISBN or EAN barcode number:",
@@ -945,6 +973,7 @@ function setLanguage(lang) {
   renderUserProfileSettings();
   renderHeaderProfileButton();
   updateLibraryIconGallery();
+  updateCameraToggleButton();
 }
 
 function handleLanguageChange(event) {
@@ -1049,6 +1078,16 @@ function makeIsbnScanner() {
   return new Html5Qrcode("reader", config);
 }
 
+function resetIsbnScanner() {
+  if (html5QrCode) {
+    try { html5QrCode.clear(); } catch (_) {}
+  }
+  const reader = document.getElementById("reader");
+  if (reader) reader.replaceChildren();
+  html5QrCode = makeIsbnScanner();
+  return html5QrCode;
+}
+
 function getIsbnScannerConfig() {
   const viewportWidth = Math.max(240, Math.floor(document.getElementById("reader")?.clientWidth || 360));
   const viewportHeight = Math.max(180, Math.floor(document.getElementById("reader")?.clientHeight || 270));
@@ -1066,16 +1105,72 @@ function isScannerScreenActive() {
   return Boolean(document.getElementById("screen-scanner")?.classList.contains("active"));
 }
 
+function updateCameraToggleButton() {
+  const button = document.getElementById("toggle-camera-btn");
+  if (!button) return;
+  const isOn = cameraRequestedOn || isScannerRunning;
+  const key = isOn ? "camera_turn_off" : "camera_turn_on";
+  const t = TRANSLATIONS[getCurrentLang()] || TRANSLATIONS.cs;
+  const label = button.querySelector("span");
+  if (label) {
+    label.setAttribute("data-i18n", key);
+    label.textContent = t[key] || key;
+  }
+  button.setAttribute("aria-label", t[key] || key);
+  button.setAttribute("aria-pressed", String(isOn));
+  button.dataset.cameraState = isScannerRunning ? "running" : (isScannerStarting ? "starting" : "off");
+}
+
 function setCameraStatus(messageKey) {
   const statusElem = document.getElementById("camera-status");
   const t = TRANSLATIONS[getCurrentLang()] || TRANSLATIONS.cs;
-  if (statusElem) statusElem.innerText = t[messageKey] || messageKey;
+  if (statusElem) {
+    statusElem.setAttribute("data-i18n", messageKey);
+    statusElem.dataset.state = messageKey;
+    statusElem.innerText = t[messageKey] || messageKey;
+  }
+  updateCameraToggleButton();
+}
+
+function getCameraErrorStatusKey(error) {
+  const name = String(error?.name || "").toLowerCase();
+  const message = String(error?.message || error || "").toLowerCase();
+  const details = name + " " + message;
+  if (/notallowed|permission|denied|securityerror/.test(details)) return "camera_permission_denied";
+  if (/notfound|devicesnotfound|overconstrained|no camera/.test(details)) return "camera_not_found";
+  if (/notreadable|trackstart|could not start video source|in use/.test(details)) return "camera_in_use";
+  if (/secure|insecure/.test(details)) return "camera_secure";
+  return "camera_start_failed";
+}
+
+function shouldTryCameraDeviceFallback(error) {
+  const details = (String(error?.name || "") + " " + String(error?.message || error || "")).toLowerCase();
+  return !/notallowed|permission|denied|notreadable|trackstart|securityerror/.test(details);
 }
 
 async function startCameraScanner() {
-  if (isScannerRunning || isScannerStarting) return;
-  if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
-    setCameraStatus("camera_unavailable");
+  if (!isScannerScreenActive()) {
+    cameraRequestedOn = false;
+    updateCameraToggleButton();
+    return;
+  }
+  if (isScannerRunning || isScannerStarting) {
+    cameraRequestedOn = true;
+    updateCameraToggleButton();
+    return;
+  }
+
+  cameraRequestedOn = true;
+  updateCameraToggleButton();
+
+  if (typeof window === "undefined" || !window.isSecureContext) {
+    cameraRequestedOn = false;
+    setCameraStatus("camera_secure");
+    return;
+  }
+  if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia) {
+    cameraRequestedOn = false;
+    setCameraStatus("camera_api_unavailable");
     return;
   }
 
@@ -1083,22 +1178,34 @@ async function startCameraScanner() {
     if (scannerLibraryRetryCount < 12) {
       scannerLibraryRetryCount += 1;
       setCameraStatus("camera_loading");
-      window.setTimeout(startCameraScanner, 400);
+      window.setTimeout(() => {
+        if (cameraRequestedOn && isScannerScreenActive()) startCameraScanner();
+      }, 400);
     } else {
       scannerLibraryRetryCount = 0;
-      setCameraStatus("camera_unavailable");
+      cameraRequestedOn = false;
+      setCameraStatus("camera_library_unavailable");
     }
     return;
   }
 
   scannerLibraryRetryCount = 0;
-  if (!html5QrCode) html5QrCode = makeIsbnScanner();
-
   const requestToken = ++scannerStartToken;
   const config = getIsbnScannerConfig();
   let started = false;
   let lastError = null;
   isScannerStarting = true;
+  setCameraStatus("camera_loading");
+
+  try {
+    resetIsbnScanner();
+  } catch (error) {
+    isScannerStarting = false;
+    cameraRequestedOn = false;
+    console.warn("ISBN scanner setup failed:", error);
+    setCameraStatus("camera_library_unavailable");
+    return;
+  }
 
   try {
     await html5QrCode.start(
@@ -1110,13 +1217,23 @@ async function startCameraScanner() {
     started = true;
   } catch (error) {
     lastError = error;
-    if (requestToken === scannerStartToken && typeof Html5Qrcode.getCameras === "function") {
+    if (requestToken === scannerStartToken && cameraRequestedOn &&
+        shouldTryCameraDeviceFallback(error) &&
+        typeof Html5Qrcode.getCameras === "function") {
       try {
         const cameras = await Html5Qrcode.getCameras();
-        for (const camera of cameras || []) {
-          if (!camera || !camera.id) continue;
-          if (requestToken !== scannerStartToken) break;
+        const usableCameras = (cameras || []).filter(camera => camera && camera.id);
+        const preferredCamera = usableCameras.find(camera =>
+          /back|rear|environment|zadní|tylni/i.test(camera.label || "")
+        );
+        const orderedCameras = preferredCamera
+          ? [preferredCamera, ...usableCameras.filter(camera => camera.id !== preferredCamera.id)]
+          : usableCameras;
+
+        for (const camera of orderedCameras) {
+          if (requestToken !== scannerStartToken || !cameraRequestedOn) break;
           try {
+            resetIsbnScanner();
             await html5QrCode.start(camera.id, config, onBarcodeScanned, onBarcodeScanError);
             started = true;
             break;
@@ -1133,15 +1250,27 @@ async function startCameraScanner() {
   if (!started) {
     isScannerStarting = false;
     isScannerRunning = false;
+    if (requestToken !== scannerStartToken) {
+      updateCameraToggleButton();
+      if (cameraRequestedOn && isScannerScreenActive()) window.setTimeout(startCameraScanner, 0);
+      return;
+    }
+    cameraRequestedOn = false;
     console.warn("Camera start failed:", lastError);
-    if (requestToken === scannerStartToken) setCameraStatus("camera_unavailable");
+    setCameraStatus(getCameraErrorStatusKey(lastError));
     return;
   }
 
-  if (requestToken !== scannerStartToken || !isScannerScreenActive()) {
+  if (requestToken !== scannerStartToken || !cameraRequestedOn || !isScannerScreenActive()) {
     try { await html5QrCode.stop(); } catch (_) {}
     isScannerStarting = false;
     isScannerRunning = false;
+    updateCameraToggleButton();
+    if (cameraRequestedOn && isScannerScreenActive()) {
+      window.setTimeout(startCameraScanner, 0);
+    } else if (isScannerScreenActive()) {
+      setCameraStatus("camera_off");
+    }
     return;
   }
 
@@ -1151,11 +1280,15 @@ async function startCameraScanner() {
 }
 
 async function stopCameraScanner() {
+  cameraRequestedOn = false;
   scannerStartToken += 1;
+  updateCameraToggleButton();
+
   if (!html5QrCode || !isScannerRunning) {
     isScannerRunning = false;
     return;
   }
+
   try {
     await html5QrCode.stop();
   } catch (error) {
@@ -1163,25 +1296,33 @@ async function stopCameraScanner() {
   } finally {
     isScannerRunning = false;
     isScannerStarting = false;
+    updateCameraToggleButton();
+    if (cameraRequestedOn && isScannerScreenActive()) {
+      window.setTimeout(startCameraScanner, 0);
+    }
   }
 }
 
 async function toggleCamera() {
-  if (isScannerRunning || isScannerStarting) {
+  if (cameraRequestedOn) {
     await stopCameraScanner();
     if (isScannerScreenActive()) setCameraStatus("camera_off");
   } else {
+    cameraRequestedOn = true;
     await startCameraScanner();
   }
 }
 
 function onBarcodeScanned(decodedText) {
   if (isProcessingScan || isbnSearchInProgress) return;
-  const cleanIsbn = normalizeIsbn(decodedText);
-  if (!isValidIsbn(cleanIsbn)) return;
+  const cleanIsbn = extractIsbnCandidate(decodedText);
+  if (!cleanIsbn) return;
   isProcessingScan = true;
   if (navigator.vibrate) navigator.vibrate(100);
-  stopCameraScanner().finally(() => processIsbnSearch(cleanIsbn));
+  stopCameraScanner().finally(() => {
+    if (isScannerScreenActive()) setCameraStatus("camera_off");
+    processIsbnSearch(cleanIsbn);
+  });
 }
 
 function onBarcodeScanError() {}
@@ -1197,7 +1338,7 @@ async function handleBarcodeImageFile(event) {
     return;
   }
   if (typeof Html5Qrcode === "undefined") {
-    setCameraStatus("camera_unavailable");
+    setCameraStatus("camera_library_unavailable");
     input.value = "";
     return;
   }
@@ -1207,8 +1348,8 @@ async function handleBarcodeImageFile(event) {
     if (!html5QrCode) html5QrCode = makeIsbnScanner();
     setCameraStatus("scan_image_loading");
     const decodedText = await html5QrCode.scanFile(file, false);
-    const cleanIsbn = normalizeIsbn(decodedText);
-    if (!isValidIsbn(cleanIsbn)) {
+    const cleanIsbn = extractIsbnCandidate(decodedText);
+    if (!cleanIsbn) {
       setCameraStatus("scan_image_error");
       return;
     }
@@ -1229,6 +1370,20 @@ function normalizeIsbn(inputStr) {
     .replace(/^(?:ISBN(?:-1[03])?|EAN)[-:\s]*/i, "")
     .replace(/[^0-9Xx]/g, "")
     .toUpperCase();
+}
+
+function extractIsbnCandidate(inputText) {
+  const normalized = normalizeIsbn(inputText);
+  if (isValidIsbn(normalized)) return normalized;
+
+  const digits = normalized.replace(/[^0-9X]/g, "");
+  for (const length of [13, 10]) {
+    for (let start = 0; start <= digits.length - length; start += 1) {
+      const candidate = digits.slice(start, start + length);
+      if (isValidIsbn(candidate)) return candidate;
+    }
+  }
+  return "";
 }
 
 function convertIsbnTo13(inputIsbn) {
@@ -1308,8 +1463,8 @@ function handleManualIsbnSubmit(event) {
   const inputElem = document.getElementById("isbn-input");
   if (!inputElem || isbnSearchInProgress) return;
 
-  const cleanIsbn = normalizeIsbn(inputElem.value);
-  if (!isValidIsbn(cleanIsbn)) {
+  const cleanIsbn = extractIsbnCandidate(inputElem.value);
+  if (!cleanIsbn) {
     const t = TRANSLATIONS[getCurrentLang()] || TRANSLATIONS.cs;
     showErrorModal(t.invalid_isbn);
     return;
