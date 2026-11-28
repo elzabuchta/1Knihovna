@@ -197,6 +197,24 @@ const TRANSLATIONS = {
   cs: {
     quote_text: "„Kniha musí být sekerou na zamrzlé moře v nás.“",
     quote_author: "— Franz Kafka",
+    reading_label: "Právě čtu",
+    reading_streak_suffix: "dní v řadě",
+    reading_prompt: "Už jsi dneska četl?",
+    reading_prompt_desc: "Zaznamenej si dnešní čtení a udržuj svou sérii.",
+    reading_yes: "Ano, četl/a jsem",
+    reading_no: "Ne, dnes ne",
+    reading_book_title: "Kniha, kterou právě čtu",
+    reading_book_name: "Název knihy",
+    reading_book_name_placeholder: "Např. Malý princ",
+    reading_book_author: "Autor",
+    reading_book_author_placeholder: "Jméno autora",
+    reading_book_isbn: "ISBN (nepovinné)",
+    reading_book_isbn_placeholder: "Zadej ISBN pro přesnější obálku",
+    reading_book_hint: "Obálku najdu podle ISBN nebo názvu knihy.",
+    reading_book_save: "Uložit knihu",
+    reading_book_cancel: "Zrušit",
+    reading_cover_credit: "Obálka přes Open Library",
+    reading_edit: "Změnit knihu",
     menu_scan_title: "Skenovat / Zadat ISBN",
     menu_scan_desc: "Naskenujte kód fotoaparátem nebo zadejte ručně",
     menu_library_title: "Moje Knihovny",
@@ -254,6 +272,24 @@ const TRANSLATIONS = {
   pl: {
     quote_text: "„Książka musi być siekierą na zamarznięte morze w nas.”",
     quote_author: "— Franz Kafka",
+    reading_label: "Czytam teraz",
+    reading_streak_suffix: "dni z rzędu",
+    reading_prompt: "Czy czytałaś już dzisiaj?",
+    reading_prompt_desc: "Zapisz dzisiejsze czytanie i podtrzymaj swoją serię.",
+    reading_yes: "Tak, czytałam",
+    reading_no: "Nie, jeszcze nie",
+    reading_book_title: "Książka, którą teraz czytam",
+    reading_book_name: "Tytuł książki",
+    reading_book_name_placeholder: "Np. Mały Książę",
+    reading_book_author: "Autor",
+    reading_book_author_placeholder: "Imię i nazwisko autora",
+    reading_book_isbn: "ISBN (opcjonalnie)",
+    reading_book_isbn_placeholder: "Wpisz ISBN, aby znaleźć okładkę",
+    reading_book_hint: "Znajdę okładkę według ISBN lub tytułu.",
+    reading_book_save: "Zapisz książkę",
+    reading_book_cancel: "Anuluj",
+    reading_cover_credit: "Okładka z Open Library",
+    reading_edit: "Zmień książkę",
     menu_scan_title: "Skanuj / Wpisz ISBN",
     menu_scan_desc: "Zeskanuj kod aparatem lub wpisz ręcznie",
     menu_library_title: "Moja Biblioteka",
@@ -311,6 +347,24 @@ const TRANSLATIONS = {
   en: {
     quote_text: "“A book must be the axe for the frozen sea within us.”",
     quote_author: "— Franz Kafka",
+    reading_label: "Currently reading",
+    reading_streak_suffix: "days in a row",
+    reading_prompt: "Have you read today?",
+    reading_prompt_desc: "Log today's reading and keep your streak going.",
+    reading_yes: "Yes, I have",
+    reading_no: "Not today",
+    reading_book_title: "The book I'm reading",
+    reading_book_name: "Book title",
+    reading_book_name_placeholder: "e.g. The Little Prince",
+    reading_book_author: "Author",
+    reading_book_author_placeholder: "Author's name",
+    reading_book_isbn: "ISBN (optional)",
+    reading_book_isbn_placeholder: "Add an ISBN to find the cover",
+    reading_book_hint: "I'll find a cover by ISBN or book title.",
+    reading_book_save: "Save book",
+    reading_book_cancel: "Cancel",
+    reading_cover_credit: "Cover via Open Library",
+    reading_edit: "Change book",
     menu_scan_title: "Scan / Enter ISBN",
     menu_scan_desc: "Scan barcode with camera or enter manually",
     menu_library_title: "My Library",
@@ -734,6 +788,7 @@ function setLanguage(lang) {
 
   // Update quote in banner
   updateBannerQuoteDisplay();
+  renderCurrentReadingBook();
 }
 
 function handleLanguageChange(event) {
@@ -793,6 +848,8 @@ function navigateTo(screenId) {
   if (targetScreen) {
     targetScreen.classList.add('active');
   }
+  const readingFab = document.getElementById('reading-fab');
+  if (readingFab) readingFab.classList.toggle('hidden', screenId !== 'screen-main-menu');
 
   if (screenId === 'screen-scanner') {
     startCameraScanner();
@@ -1413,7 +1470,7 @@ function showBookResultModal(book) {
   const existingBooks = getStoredBooks();
   const isDuplicate = existingBooks.some(b => normalizeIsbn(b.isbn) === normalizeIsbn(book.isbn));
 
-  const coverSrc = book.cover ? book.cover : '';
+  const coverSrc = getBookCoverSrc(book);
   const bookSvgPlaceholder = `<div class="book-cover-placeholder"><svg class="svg-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/></svg></div>`;
   const coverHtml = coverSrc
     ? `<img src="${escapeHtml(coverSrc)}" alt="Obálka" class="preview-book-cover" onerror="handleCoverError(this)" />`
@@ -2119,7 +2176,7 @@ function renderLibrary() {
       anchorAttr = `id="${idAnchor}"`;
     }
 
-    const coverSrc = book.cover ? book.cover : '';
+    const coverSrc = getBookCoverSrc(book);
     const bookSvgPlaceholder = `<div class="book-cover-placeholder"><svg class="svg-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/></svg></div>`;
     const coverHtml = coverSrc
       ? `<img src="${escapeHtml(coverSrc)}" alt="Obálka" class="book-cover" onerror="handleCoverError(this)" />`
@@ -2340,7 +2397,7 @@ function renderMonthlyBooks() {
       reviewsHtml = `<div class="input-hint" style="font-style: italic;">${t.no_reviews_yet}</div>`;
     }
 
-    const coverSrc = book.cover ? book.cover : '';
+    const coverSrc = getBookCoverSrc(book);
     const bookSvgPlaceholder = `<div class="book-cover-placeholder"><svg class="svg-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/></svg></div>`;
     const coverHtml = coverSrc
       ? `<img src="${escapeHtml(coverSrc)}" alt="Obálka" class="book-cover" onerror="handleCoverError(this)" />`
@@ -2595,6 +2652,9 @@ function handleCoverError(imgElement) {
   const placeholder = document.createElement('div');
   placeholder.className = 'book-cover-placeholder';
   placeholder.innerHTML = `<svg class="svg-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/></svg>`;
+  if (imgElement.classList && imgElement.classList.contains("current-reading-cover")) {
+    placeholder.classList.add("current-reading-cover");
+  }
   if (imgElement.parentNode) {
     imgElement.parentNode.replaceChild(placeholder, imgElement);
   }
@@ -2942,7 +3002,7 @@ function showLotteryWinnerModal(book) {
   const bodyElem = document.getElementById('lottery-winner-body');
   if (!modal || !bodyElem) return;
 
-  const coverSrc = book.cover ? book.cover : '';
+  const coverSrc = getBookCoverSrc(book);
   const bookSvgPlaceholder = `<div class="book-cover-placeholder winner-big-cover" style="display:flex;align-items:center;justify-content:center;"><svg class="svg-hero" viewBox="0 0 24 24"><path fill="currentColor" d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/></svg></div>`;
   const coverHtml = coverSrc
     ? `<img src="${escapeHtml(coverSrc)}" alt="Obálka výherní knihy" class="winner-big-cover" onerror="handleCoverError(this)" />`
@@ -3308,3 +3368,226 @@ const kbRenderLibrary = renderLibrary;
 renderLibrary = function() { kbRenderLibrary(); kbEnhanceSaved(); };
 const kbRenderRecommended = renderMonthlyBooks;
 renderMonthlyBooks = function() { kbRenderRecommended(); kbEnhanceRecommended(); };
+
+
+// --- CURRENT READING & DAILY STREAK ---
+const STORAGE_KEY_CURRENT_READING = "knihovnicek_currently_reading";
+
+function localDateKey(date = new Date()) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return year + "-" + month + "-" + day;
+}
+
+function shiftLocalDate(dateKey, offset) {
+  if (!dateKey) return "";
+  const parts = dateKey.split("-").map(Number);
+  const date = new Date(parts[0], parts[1] - 1, parts[2]);
+  date.setDate(date.getDate() + offset);
+  return localDateKey(date);
+}
+
+function getCurrentReadingBook() {
+  try {
+    const book = JSON.parse(localStorage.getItem(STORAGE_KEY_CURRENT_READING) || "null");
+    return book && book.title ? book : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+function storeCurrentReadingBook(book) {
+  try {
+    if (book) localStorage.setItem(STORAGE_KEY_CURRENT_READING, JSON.stringify(book));
+    else localStorage.removeItem(STORAGE_KEY_CURRENT_READING);
+  } catch (error) {
+    console.error("Nepodařilo se uložit právě čtenou knihu.", error);
+  }
+}
+
+function getBookCoverSrc(book, size = "M") {
+  if (!book) return "";
+  if (book.cover) return book.cover;
+  const isbn = normalizeIsbn(book.isbn || "");
+  return isbn ? "https://covers.openlibrary.org/b/isbn/" + encodeURIComponent(isbn) + "-" + size + ".jpg?default=false" : "";
+}
+
+async function findOpenLibraryCover(book) {
+  const isbn = normalizeIsbn(book.isbn || "");
+  if (isbn) return "https://covers.openlibrary.org/b/isbn/" + encodeURIComponent(isbn) + "-M.jpg?default=false";
+  if (!book.title) return "";
+  try {
+    const params = new URLSearchParams({ title: book.title });
+    if (book.author) params.set("author", book.author);
+    params.set("fields", "cover_i,title,author_name");
+    params.set("limit", "1");
+    const response = await fetch("https://openlibrary.org/search.json?" + params.toString());
+    if (!response.ok) return "";
+    const result = await response.json();
+    const coverId = result.docs && result.docs[0] && result.docs[0].cover_i;
+    return coverId ? "https://covers.openlibrary.org/b/id/" + encodeURIComponent(coverId) + "-M.jpg?default=false" : "";
+  } catch (error) {
+    console.info("Obálku se nepodařilo dohledat podle názvu.", error);
+    return "";
+  }
+}
+
+function readingBookCoverMarkup(book) {
+  const src = getBookCoverSrc(book);
+  if (!src) return '<div class="current-reading-cover book-cover-placeholder" aria-label="Obálka knihy"><svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4zM6 4h5v8l-2.5-1.5L6 12z"/></svg></div>';
+  return '<img class="current-reading-cover" src="' + escapeHtml(src) + '" alt="Obálka knihy" onerror="handleCoverError(this)">';
+}
+
+function renderCurrentReadingBook() {
+  const card = document.getElementById("currently-reading-card");
+  if (!card) return;
+  const book = getCurrentReadingBook();
+  if (!book) {
+    card.classList.add("hidden");
+    card.innerHTML = "";
+    return;
+  }
+  card.classList.remove("hidden");
+  const lang = getCurrentLang();
+  const t = TRANSLATIONS[lang] || TRANSLATIONS.cs;
+  const today = localDateKey();
+  const yesterday = shiftLocalDate(today, -1);
+  const lastReadDate = book.lastReadDate || "";
+  const streak = (lastReadDate === today || lastReadDate === yesterday) ? Math.max(0, Number(book.streakCount) || 0) : 0;
+  const credit = (book.coverSource === "openlibrary" || (!book.cover && book.isbn))
+    ? '<a class="reading-cover-credit" href="https://openlibrary.org" target="_blank" rel="noopener noreferrer">' + escapeHtml(t.reading_cover_credit) + '</a>'
+    : "";
+  card.innerHTML = '<div class="current-reading-cover-wrap">' + readingBookCoverMarkup(book) + credit + '</div>' +
+    '<div class="current-reading-content"><div class="current-reading-heading"><span class="reading-eyebrow">' + escapeHtml(t.reading_label) + '</span>' +
+    '<button type="button" class="reading-edit-btn" onclick="openReadingModal()" aria-label="' + escapeHtml(t.reading_edit) + '" title="' + escapeHtml(t.reading_edit) + '">' +
+    '<svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="m14 5 5 5M4 20l4.2-.9L19 8.3a2.1 2.1 0 0 0-3-3L5.2 16.1 4 20Z"/></svg></button></div>' +
+    '<h3 class="current-reading-title">' + escapeHtml(book.title) + '</h3><p class="current-reading-author">' + escapeHtml(book.author || "") + '</p>' +
+    '<div class="reading-streak-badge"><svg class="svg-icon reading-flame-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 2.2c.7 3.7-1.2 5.1-2.3 7.1-.8-1.3-.7-2.6-.3-3.8C8 8 5.5 10.7 5.5 14.6a6.5 6.5 0 0 0 13 0c0-5-3.3-8.2-5-12.4Z"/><path fill="#f6d69a" d="M12.8 12.1c.1 1.8-1.8 2.4-2.1 4-.3 1.2.4 2.3 1.6 2.3 1.3 0 2.1-1 2-2.3-.1-1.5-.9-2.7-1.5-4Z"/></svg><strong>' + streak + '</strong><span>' + escapeHtml(t.reading_streak_suffix) + '</span></div></div>';
+  if (!getBookCoverSrc(book) && !book.coverLookupDone) {
+    book.coverLookupDone = true;
+    storeCurrentReadingBook(book);
+    findOpenLibraryCover(book).then(url => {
+      const latest = getCurrentReadingBook();
+      if (!latest || latest.id !== book.id || latest.cover) return;
+      if (!url) {
+        latest.coverLookupDone = false;
+        storeCurrentReadingBook(latest);
+        return;
+      }
+      latest.cover = url;
+      latest.coverSource = "openlibrary";
+      storeCurrentReadingBook(latest);
+      renderCurrentReadingBook();
+    });
+  }
+}
+
+function openReadingModal() {
+  const modal = document.getElementById("reading-book-modal");
+  if (!modal) return;
+  const book = getCurrentReadingBook();
+  const form = document.getElementById("reading-book-form");
+  if (form) form.reset();
+  document.getElementById("reading-book-name").value = book ? book.title : "";
+  document.getElementById("reading-book-author").value = book ? (book.author || "") : "";
+  document.getElementById("reading-book-isbn").value = book ? (book.isbn || "") : "";
+  modal.classList.remove("hidden");
+  setTimeout(() => document.getElementById("reading-book-name").focus(), 40);
+}
+
+function closeReadingModal() {
+  const modal = document.getElementById("reading-book-modal");
+  if (modal) modal.classList.add("hidden");
+}
+
+function saveCurrentReadingBook(event) {
+  event.preventDefault();
+  const title = document.getElementById("reading-book-name").value.trim();
+  const author = document.getElementById("reading-book-author").value.trim();
+  const rawIsbn = document.getElementById("reading-book-isbn").value.trim();
+  const isbn = rawIsbn ? normalizeIsbn(rawIsbn) : "";
+  if (!title) return;
+  if (rawIsbn && (!isbn || !isValidIsbn(isbn))) {
+    alert(getCurrentLang() === "en" ? "Enter a valid ISBN-10 or ISBN-13." : getCurrentLang() === "pl" ? "Wpisz prawidłowy ISBN-10 lub ISBN-13." : "Zadejte platné ISBN-10 nebo ISBN-13.");
+    return;
+  }
+  const previous = getCurrentReadingBook();
+  const sameBook = previous && previous.title.trim().toLocaleLowerCase() === title.toLocaleLowerCase() &&
+    (previous.author || "").trim().toLocaleLowerCase() === author.toLocaleLowerCase();
+  const sameEdition = sameBook && normalizeIsbn(previous.isbn || "") === isbn;
+  const next = {
+    id: sameBook ? previous.id : "reading-" + Date.now(),
+    title,
+    author,
+    isbn,
+    cover: sameEdition ? (previous.cover || "") : "",
+    coverSource: sameEdition ? (previous.coverSource || "") : "",
+    coverLookupDone: sameEdition ? Boolean(previous.coverLookupDone) : false,
+    streakCount: sameBook ? (Number(previous.streakCount) || 0) : 0,
+    lastReadDate: sameBook ? (previous.lastReadDate || "") : "",
+    lastPromptDate: sameBook ? (previous.lastPromptDate || "") : "",
+    createdAt: sameBook ? previous.createdAt : new Date().toISOString()
+  };
+  if (isbn && !next.cover) {
+    next.cover = "https://covers.openlibrary.org/b/isbn/" + encodeURIComponent(isbn) + "-M.jpg?default=false";
+    next.coverSource = "openlibrary";
+  }
+  storeCurrentReadingBook(next);
+  closeReadingModal();
+  renderCurrentReadingBook();
+  if (!sameBook && next.lastPromptDate !== localDateKey()) {
+    setTimeout(showReadingPrompt, 250);
+  }
+}
+
+function showReadingPrompt() {
+  const book = getCurrentReadingBook();
+  const modal = document.getElementById("reading-checkin-modal");
+  if (!book || !modal) return;
+  const today = localDateKey();
+  if (book.lastPromptDate === today) return;
+  book.lastPromptDate = today;
+  storeCurrentReadingBook(book);
+  const title = document.getElementById("reading-checkin-book-title");
+  if (title) title.textContent = book.title;
+  modal.classList.remove("hidden");
+}
+
+function confirmReadToday() {
+  const book = getCurrentReadingBook();
+  if (!book) return skipReadToday();
+  const today = localDateKey();
+  if (book.lastReadDate !== today) {
+    book.streakCount = book.lastReadDate === shiftLocalDate(today, -1) ? (Number(book.streakCount) || 0) + 1 : 1;
+    book.lastReadDate = today;
+  }
+  book.lastPromptDate = today;
+  storeCurrentReadingBook(book);
+  const modal = document.getElementById("reading-checkin-modal");
+  if (modal) modal.classList.add("hidden");
+  renderCurrentReadingBook();
+}
+
+function skipReadToday() {
+  const book = getCurrentReadingBook();
+  if (book) {
+    book.lastPromptDate = localDateKey();
+    storeCurrentReadingBook(book);
+  }
+  const modal = document.getElementById("reading-checkin-modal");
+  if (modal) modal.classList.add("hidden");
+}
+
+function initCurrentReadingExperience() {
+  const readingFab = document.getElementById("reading-fab");
+  if (readingFab) readingFab.classList.toggle("hidden", !document.getElementById("screen-main-menu").classList.contains("active"));
+  renderCurrentReadingBook();
+  const book = getCurrentReadingBook();
+  if (book && book.lastPromptDate !== localDateKey()) {
+    window.setTimeout(showReadingPrompt, 360);
+  }
+  window.setInterval(cycleQuote, 5000);
+}
+
+document.addEventListener("DOMContentLoaded", initCurrentReadingExperience);

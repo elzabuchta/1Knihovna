@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="theme-color" content="#f2f4e5">
+  <meta name="theme-color" content="#eff2e6">
   <title>Knihovníček</title>
-  <link rel="stylesheet" href="styles.css?v=20261128">
+  <link rel="stylesheet" href="styles.css?v=20261128-reading">
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 </head>
 <body>
@@ -36,11 +36,13 @@
 
         <!-- Rectangular Introductory Banner with Real Author Quote -->
         <div class="intro-banner-card" onclick="cycleQuote()" title="Klikněte pro změnu citátu">
-          <div class="quote-content">
+          <div class="quote-content" aria-live="polite">
             <p class="quote-text" id="banner-quote-text">„Kniha musí být sekerou na zamrzlé moře v nás.“</p>
             <span class="quote-author" id="banner-quote-author">— Franz Kafka</span>
           </div>
         </div>
+
+        <section id="currently-reading-card" class="reading-progress-card hidden" aria-live="polite"></section>
 
         <!-- Rectangular Menu Buttons Stack -->
         <div class="menu-buttons-stack">
@@ -99,16 +101,7 @@
             </span>
           </button>
 
-          <!-- 5. Nastavení - Gear Icon -->
-          <button class="chunky-btn outline-btn rect-btn" onclick="navigateTo('screen-settings')">
-            <span class="btn-icon">
-              <svg class="svg-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.95s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
-            </span>
-            <span class="btn-text">
-              <strong data-i18n="menu_settings_title">Nastavení</strong>
-              <small data-i18n="menu_settings_desc">Vzhled, jazyk a možnosti aplikace</small>
-            </span>
-          </button>
+
         </div>
       </section>
 
@@ -640,8 +633,58 @@
       </div>
     </div>
 
+
+    <!-- CURRENT READING: FLOATING ACTION -->
+    <button id="reading-fab" class="reading-fab" type="button" onclick="openReadingModal()" aria-label="Nastavit právě čtenou knihu" title="Právě čtu">
+      <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v17H6.5A2.5 2.5 0 0 0 4 22V5.5Zm16 0A2.5 2.5 0 0 0 17.5 3H12v17h5.5a2.5 2.5 0 0 1 2.5 2V5.5ZM7 7h2m-2 3h2m6-3h2m-2 3h2"/></svg>
+    </button>
+
+    <!-- CURRENT READING: EDIT BOOK -->
+    <div id="reading-book-modal" class="modal-overlay hidden">
+      <div class="modal-card chunky-modal reading-modal-card" role="dialog" aria-modal="true" aria-labelledby="reading-book-modal-title">
+        <div class="modal-header reading-modal-header">
+          <div>
+            <span class="reading-eyebrow" data-i18n="reading_label">Právě čtu</span>
+            <h3 id="reading-book-modal-title" data-i18n="reading_book_title">Kniha, kterou právě čtu</h3>
+          </div>
+          <button type="button" class="reading-close-btn" onclick="closeReadingModal()" aria-label="Zavřít">
+            <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
+        </div>
+        <form id="reading-book-form" class="reading-book-form" onsubmit="saveCurrentReadingBook(event)">
+          <label class="input-label" for="reading-book-name" data-i18n="reading_book_name">Název knihy</label>
+          <input id="reading-book-name" class="chunky-input" type="text" maxlength="180" required data-i18n-placeholder="reading_book_name_placeholder" placeholder="Např. Malý princ">
+          <label class="input-label" for="reading-book-author" data-i18n="reading_book_author">Autor</label>
+          <input id="reading-book-author" class="chunky-input" type="text" maxlength="140" data-i18n-placeholder="reading_book_author_placeholder" placeholder="Jméno autora">
+          <label class="input-label" for="reading-book-isbn" data-i18n="reading_book_isbn">ISBN (nepovinné)</label>
+          <input id="reading-book-isbn" class="chunky-input" type="text" inputmode="numeric" maxlength="24" data-i18n-placeholder="reading_book_isbn_placeholder" placeholder="Zadej ISBN pro přesnější obálku">
+          <p class="input-hint" data-i18n="reading_book_hint">Obálku najdu podle ISBN nebo názvu knihy.</p>
+          <div class="modal-actions reading-modal-actions">
+            <button type="submit" class="chunky-btn primary-btn" data-i18n="reading_book_save">Uložit knihu</button>
+            <button type="button" class="chunky-btn outline-btn" onclick="closeReadingModal()" data-i18n="reading_book_cancel">Zrušit</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- CURRENT READING: DAILY CHECK-IN -->
+    <div id="reading-checkin-modal" class="modal-overlay hidden">
+      <div class="modal-card chunky-modal reading-checkin-card" role="dialog" aria-modal="true" aria-labelledby="reading-checkin-title">
+        <div class="reading-flame-large" aria-hidden="true">
+          <svg class="svg-icon" viewBox="0 0 48 48"><path fill="currentColor" d="M26.2 3.5c1.5 8.1-3.2 10.5-6.1 15.1-2.2 3.4-2.5 6.9-.6 9.6.3-3.3 2.7-5.3 5.4-7.2 2.8 3.8 8.4 6.9 8.4 13.2A10.7 10.7 0 0 1 22.6 45C14.4 45 9 39.2 9 31.7c0-7.3 5.1-12.1 9.2-17.3 3.6-4.5 5.3-7.1 8-10.9Z"/><path fill="#f6d69a" d="M25.3 25.5c.4 3.5-2.5 4.7-3.2 7.1-.6 2.3.5 4.7 2.8 4.7 2.5 0 4.1-2 3.9-4.5-.1-2.5-1.9-4.6-3.5-7.3Z"/></svg>
+        </div>
+        <h3 id="reading-checkin-title" data-i18n="reading_prompt">Už jsi dneska četl?</h3>
+        <p id="reading-checkin-book-title" class="reading-checkin-book-title"></p>
+        <p class="reading-checkin-desc" data-i18n="reading_prompt_desc">Zaznamenej si dnešní čtení a udržuj svou sérii.</p>
+        <div class="reading-checkin-actions">
+          <button type="button" class="chunky-btn primary-btn" onclick="confirmReadToday()" data-i18n="reading_yes">Ano, četl/a jsem</button>
+          <button type="button" class="chunky-btn outline-btn" onclick="skipReadToday()" data-i18n="reading_no">Ne, dnes ne</button>
+        </div>
+      </div>
+    </div>
+
   </div>
 
-  <script src="script.js?v=20261128"></script>
+  <script src="script.js?v=20261128-reading"></script>
 </body>
 </html>
