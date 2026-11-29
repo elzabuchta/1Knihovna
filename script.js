@@ -1607,10 +1607,10 @@ function showEditionsResultModal(editions) {
   let html = '';
   editions.forEach((ed, idx) => {
     const detectedGenre = detectBookGenre(ed.title, ed.author, '');
-    const coverSrc = ed.cover ? ed.cover : '';
+    const coverSrc = getBookCoverSrc(ed);
     const bookSvgPlaceholder = `<div class="book-cover-placeholder" style="width: 50px; height: 70px;"><svg class="svg-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/></svg></div>`;
     const coverHtml = coverSrc
-      ? `<img src="${escapeHtml(coverSrc)}" alt="Obálka" class="edition-cover-img" onerror="handleCoverError(this)" />`
+      ? `<img src="${escapeHtml(coverSrc)}" alt="Obálka: ${escapeHtml(ed.title || "Neznámý název")} — ${escapeHtml(ed.author || "Autor neuveden")}" class="edition-cover-img" data-cover-kind="edition" data-cover-edition-index="${idx}" data-cover-title="${escapeHtml(ed.title || "")}" data-cover-author="${escapeHtml(ed.author || "")}" data-cover-isbn="${escapeHtml(ed.isbn || "")}" onerror="handleCoverError(this)" />`
       : bookSvgPlaceholder;
 
     html += `
@@ -1640,6 +1640,13 @@ function showEditionsResultModal(editions) {
 
   listElem.innerHTML = html;
   if (modal) modal.classList.remove('hidden');
+  listElem.querySelectorAll(".edition-cover-img").forEach(image => {
+    const index = Number(image.dataset.coverEditionIndex);
+    const edition = currentFoundEditions[index];
+    if (edition && ((!edition.cover && !normalizeIsbn(edition.isbn || "")) || edition.coverSource === "generated")) {
+      requestBookCoverUpgrade(edition, image, "edition", index);
+    }
+  });
 }
 
 function closeEditionsModal() {
@@ -1958,7 +1965,7 @@ function showBookResultModal(book) {
   const coverSrc = getBookCoverSrc(book);
   const bookSvgPlaceholder = `<div class="book-cover-placeholder"><svg class="svg-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/></svg></div>`;
   const coverHtml = coverSrc
-    ? `<img src="${escapeHtml(coverSrc)}" alt="Obálka" class="preview-book-cover" onerror="handleCoverError(this)" />`
+    ? `<img src="${escapeHtml(coverSrc)}" alt="Obálka: ${escapeHtml(book.title || "Neznámý název")} — ${escapeHtml(book.author || "Autor neuveden")}" class="preview-book-cover" data-cover-kind="pending" data-cover-title="${escapeHtml(book.title || "")}" data-cover-author="${escapeHtml(book.author || "")}" data-cover-isbn="${escapeHtml(book.isbn || "")}" onerror="handleCoverError(this)" />`
     : bookSvgPlaceholder;
 
   const libs = getStoredLibraries();
@@ -2022,6 +2029,9 @@ function showBookResultModal(book) {
     `;
   }
 
+  if ((!book.cover && !normalizeIsbn(book.isbn || "")) || book.coverSource === "generated") {
+    requestBookCoverUpgrade(book, detailsElem.querySelector(".preview-book-cover"), "pending");
+  }
   modal.classList.remove('hidden');
 }
 
@@ -3229,45 +3239,203 @@ function inviteFriends() {
 }
 
 
+const GENERATED_BOOK_COVER_PALETTES = [
+  { paper: "#F6E4C8", soft: "#F3D7BA", accent: "#CC9260", ink: "#4B3D34" },
+  { paper: "#DCE9D6", soft: "#EDF2E6", accent: "#78986F", ink: "#364A39" },
+  { paper: "#E6DFF2", soft: "#F4EFF8", accent: "#9785BB", ink: "#403951" },
+  { paper: "#F3DCE3", soft: "#F7E9EC", accent: "#CE8EA1", ink: "#4F3A42" },
+  { paper: "#D9EAF0", soft: "#EDF5F6", accent: "#76A6B6", ink: "#344A54" },
+  { paper: "#F7E3D5", soft: "#F7EEE4", accent: "#D08965", ink: "#4E4037" }
+];
+const generatedBookCoverCache = new Map();
+
+function wrapBookCoverText(value, maxChars, maxLines) {
+  const words = String(value || "").trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return ["Neznámý název"];
+  const lines = [];
+  let line = "";
+  let overflow = false;
+
+  for (const word of words) {
+    if (word.length > maxChars) {
+      if (line) { lines.push(line); line = ""; }
+      for (let offset = 0; offset < word.length; offset += maxChars - 1) {
+        if (lines.length >= maxLines) { overflow = true; break; }
+        const part = word.slice(offset, offset + maxChars - 1);
+        const hasMore = offset + maxChars - 1 < word.length;
+        lines.push(part + (hasMore ? "-" : ""));
+        if (hasMore && lines.length >= maxLines) { overflow = true; break; }
+      }
+      if (overflow) break;
+      continue;
+    }
+    if (!line) line = word;
+    else if (line.length + word.length + 1 <= maxChars) line += " " + word;
+    else { lines.push(line); line = word; }
+    if (lines.length >= maxLines) { overflow = true; break; }
+  }
+
+  if (line && lines.length < maxLines) lines.push(line);
+  if (lines.length > maxLines) { lines.length = maxLines; overflow = true; }
+  if (!lines.length) lines.push(String(value || "Neznámý název").slice(0, maxChars));
+  if (overflow) lines[maxLines - 1] = lines[maxLines - 1].replace(/[-.…]+$/, "") + "…";
+  return lines.slice(0, maxLines);
+}
+
+function generatedBookCoverDataUrl(book) {
+  const title = String(book && book.title || "Neznámý název").trim() || "Neznámý název";
+  const author = String(book && book.author || "Autor neuveden").trim() || "Autor neuveden";
+  const cacheKey = title + "|" + author;
+  if (generatedBookCoverCache.has(cacheKey)) return generatedBookCoverCache.get(cacheKey);
+
+  let hash = 2166136261;
+  for (const character of cacheKey) hash = Math.imul(hash ^ character.charCodeAt(0), 16777619);
+  const palette = GENERATED_BOOK_COVER_PALETTES[(hash >>> 0) % GENERATED_BOOK_COVER_PALETTES.length];
+  const titleLines = wrapBookCoverText(title, 19, 4);
+  const authorLines = wrapBookCoverText(author, 27, 2);
+  const titleY = 244 - (titleLines.length - 1) * 16;
+  const titleMarkup = titleLines.map((line, index) =>
+    '<tspan x="180" dy="' + (index === 0 ? "0" : "34") + '">' + escapeHtml(line) + '</tspan>'
+  ).join("");
+  const authorMarkup = authorLines.map((line, index) =>
+    '<tspan x="180" dy="' + (index === 0 ? "0" : "22") + '">' + escapeHtml(line) + '</tspan>'
+  ).join("");
+
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 520">' +
+    '<defs><linearGradient id="paper" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + palette.paper + '"/><stop offset="1" stop-color="' + palette.soft + '"/></linearGradient></defs>' +
+    '<rect width="360" height="520" rx="22" fill="url(#paper)"/>' +
+    '<rect x="14" y="14" width="332" height="492" rx="16" fill="none" stroke="' + palette.accent + '" stroke-width="2"/>' +
+    '<rect x="28" y="28" width="7" height="464" rx="3.5" fill="' + palette.accent + '" opacity=".72"/>' +
+    '<circle cx="284" cy="116" r="72" fill="' + palette.accent + '" opacity=".2"/>' +
+    '<circle cx="284" cy="116" r="43" fill="' + palette.accent + '" opacity=".16"/>' +
+    '<path d="M58 137c45-25 91-25 137 0" fill="none" stroke="' + palette.accent + '" stroke-width="3" stroke-linecap="round" opacity=".7"/>' +
+    '<text x="180" y="73" text-anchor="middle" fill="' + palette.ink + '" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" letter-spacing="2">KNIHOVNÍČEK</text>' +
+    '<line x1="64" y1="164" x2="296" y2="164" stroke="' + palette.accent + '" stroke-width="1.5" opacity=".42"/>' +
+    '<text x="180" y="' + titleY + '" text-anchor="middle" fill="' + palette.ink + '" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="700">' + titleMarkup + '</text>' +
+    '<line x1="108" y1="342" x2="252" y2="342" stroke="' + palette.accent + '" stroke-width="2" stroke-linecap="round" opacity=".75"/>' +
+    '<text x="180" y="383" text-anchor="middle" fill="' + palette.ink + '" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600">' + authorMarkup + '</text>' +
+    '<circle cx="180" cy="461" r="4" fill="' + palette.accent + '" opacity=".8"/>' +
+    '<circle cx="197" cy="461" r="2.5" fill="' + palette.accent + '" opacity=".45"/>' +
+    '<circle cx="163" cy="461" r="2.5" fill="' + palette.accent + '" opacity=".45"/>' +
+    '</svg>';
+  const dataUrl = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+  generatedBookCoverCache.set(cacheKey, dataUrl);
+  if (generatedBookCoverCache.size > 300) generatedBookCoverCache.delete(generatedBookCoverCache.keys().next().value);
+  return dataUrl;
+}
+
+function sameCoverBook(left, right) {
+  if (!left || !right) return false;
+  const leftIsbn = normalizeIsbn(left.isbn || "");
+  const rightIsbn = normalizeIsbn(right.isbn || "");
+  if (leftIsbn && rightIsbn) return leftIsbn === rightIsbn;
+  const sameTitle = String(left.title || "").trim().toLocaleLowerCase() === String(right.title || "").trim().toLocaleLowerCase();
+  const leftAuthor = String(left.author || "").trim().toLocaleLowerCase();
+  const rightAuthor = String(right.author || "").trim().toLocaleLowerCase();
+  return sameTitle && (!leftAuthor || !rightAuthor || leftAuthor === rightAuthor);
+}
+
+function setBookCoverRecord(book, cover, source) {
+  if (!book) return;
+  book.cover = cover;
+  book.coverSource = source;
+  book.coverLookupCheckedAt = Date.now();
+}
+
+function persistResolvedBookCover(kind, bookId, cover, source, bookRef) {
+  if (bookRef) setBookCoverRecord(bookRef, cover, source);
+  const id = String(bookId || "");
+
+  if (kind === "pending" && currentScannedBook && sameCoverBook(currentScannedBook, bookRef)) {
+    setBookCoverRecord(currentScannedBook, cover, source);
+  } else if (kind === "current") {
+    const current = getCurrentReadingBook();
+    if (current && sameCoverBook(current, bookRef)) {
+      setBookCoverRecord(current, cover, source);
+      storeCurrentReadingBook(current);
+    }
+  } else if (kind === "saved" && id) {
+    const books = getStoredBooks();
+    const saved = books.find(item => String(item.id) === id);
+    if (saved) { setBookCoverRecord(saved, cover, source); saveStoredBooks(books); }
+  } else if (kind === "recommended" && id) {
+    const recommended = RECOMMENDED_BOOKS.find(item => String(item.id) === id);
+    if (recommended) setBookCoverRecord(recommended, cover, source);
+  } else if (kind === "edition") {
+    const edition = currentFoundEditions[Number(bookId)];
+    if (edition) setBookCoverRecord(edition, cover, source);
+  }
+}
+
 function handleCoverError(imgElement) {
   if (!imgElement) return;
-  const replaceWithPlaceholder = () => {
-    if (!imgElement.parentNode) return;
-    const placeholder = document.createElement('div');
-    placeholder.className = 'book-cover-placeholder';
-    placeholder.innerHTML = '<svg class="svg-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4zM6 4h5v8l-2.5-1.5L6 12z"/></svg>';
-    if (imgElement.classList && imgElement.classList.contains("current-reading-cover")) placeholder.classList.add("current-reading-cover");
-    imgElement.parentNode.replaceChild(placeholder, imgElement);
-  };
-  const title = imgElement.dataset && imgElement.dataset.coverTitle;
-  if (title && imgElement.dataset.coverTitleFallback !== "tried") {
-    imgElement.dataset.coverTitleFallback = "tried";
-    searchOpenLibraryCoverByTitle(title, imgElement.dataset.coverAuthor || "").then(url => {
-      if (!imgElement.isConnected) return;
-      if (!url) { replaceWithPlaceholder(); return; }
-      imgElement.dataset.coverTitleFallback = "done";
-      imgElement.src = url;
-      const kind = imgElement.dataset.coverKind;
-      const bookId = imgElement.dataset.bookId;
-      if (kind === "current") {
-        const current = getCurrentReadingBook();
-        if (current) {
-          current.cover = url;
-          current.coverSource = "openlibrary";
-          storeCurrentReadingBook(current);
-        }
-      } else if (kind === "saved" && bookId) {
-        const books = getStoredBooks();
-        const book = books.find(item => String(item.id) === String(bookId));
-        if (book) { book.cover = url; book.coverSource = "openlibrary"; saveStoredBooks(books); }
-      } else if (kind === "recommended" && bookId) {
-        const book = RECOMMENDED_BOOKS.find(item => String(item.id) === String(bookId));
-        if (book) { book.cover = url; book.coverSource = "openlibrary"; }
-      }
-    }).catch(replaceWithPlaceholder);
-    return;
+  const data = imgElement.dataset || {};
+  const title = data.coverTitle || "Neznámý název";
+  const author = data.coverAuthor || "Autor neuveden";
+  const kind = data.coverKind || data.bookKind || "";
+  const bookId = data.coverBookId || data.bookId || data.coverEditionIndex || "";
+  const bookRef = { title, author, isbn: data.coverIsbn || "" };
+  const fallback = generatedBookCoverDataUrl(bookRef);
+  const alreadyLookedUp = data.coverTitleFallback === "tried" || data.coverTitleFallback === "done";
+
+  imgElement.onerror = null;
+  data.coverFallbackState = "generated";
+  imgElement.src = fallback;
+  persistResolvedBookCover(kind, bookId, fallback, "generated", bookRef);
+  if (alreadyLookedUp || !title || title === "Neznámý název") return;
+
+  data.coverTitleFallback = "tried";
+  searchOpenLibraryCoverByTitle(title, author).then(url => {
+    if (!url) return;
+    persistResolvedBookCover(kind, bookId, url, "openlibrary", bookRef);
+    if (!imgElement.isConnected) return;
+    imgElement.onerror = () => {
+      imgElement.onerror = null;
+      data.coverFallbackState = "generated";
+      imgElement.src = fallback;
+      persistResolvedBookCover(kind, bookId, fallback, "generated", bookRef);
+    };
+    data.coverTitleFallback = "done";
+    data.coverFallbackState = "remote";
+    imgElement.src = url;
+  }).catch(() => {});
+}
+
+function requestBookCoverUpgrade(book, imgElement, kind, bookId) {
+  if (!book || !book.title) return;
+  if (book.cover && book.coverSource !== "generated") return;
+  if (Number(book.coverLookupCheckedAt || 0) > Date.now() - 30 * 24 * 60 * 60 * 1000) return;
+
+  book.coverLookupCheckedAt = Date.now();
+  if (!book.cover || book.coverSource === "generated") {
+    book.cover = generatedBookCoverDataUrl(book);
+    book.coverSource = "generated";
   }
-  replaceWithPlaceholder();
+  const fallback = book.cover;
+  persistResolvedBookCover(kind, bookId, fallback, "generated", book);
+  if (imgElement && imgElement.isConnected) {
+    imgElement.onerror = handleCoverError;
+    imgElement.dataset.coverTitleFallback = "tried";
+    imgElement.dataset.coverFallbackState = "generated";
+    imgElement.src = fallback;
+  }
+
+  searchOpenLibraryCoverByTitle(book.title, book.author || "").then(url => {
+    if (!url) return;
+    setBookCoverRecord(book, url, "openlibrary");
+    persistResolvedBookCover(kind, bookId, url, "openlibrary", book);
+    if (imgElement && imgElement.isConnected) {
+      imgElement.onerror = () => {
+        imgElement.onerror = null;
+        imgElement.dataset.coverFallbackState = "generated";
+        imgElement.src = fallback;
+        persistResolvedBookCover(kind, bookId, fallback, "generated", book);
+      };
+      imgElement.dataset.coverTitleFallback = "done";
+      imgElement.dataset.coverFallbackState = "remote";
+      imgElement.src = url;
+    }
+  }).catch(() => {});
 }
 
 // Helper to escape HTML strings
@@ -3616,7 +3784,7 @@ function showLotteryWinnerModal(book) {
   const coverSrc = getBookCoverSrc(book);
   const bookSvgPlaceholder = `<div class="book-cover-placeholder winner-big-cover" style="display:flex;align-items:center;justify-content:center;"><svg class="svg-hero" viewBox="0 0 24 24"><path fill="currentColor" d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/></svg></div>`;
   const coverHtml = coverSrc
-    ? `<img src="${escapeHtml(coverSrc)}" alt="Obálka výherní knihy" class="winner-big-cover" onerror="handleCoverError(this)" />`
+    ? `<img src="${escapeHtml(coverSrc)}" alt="Obálka: ${escapeHtml(book.title || "Neznámý název")} — ${escapeHtml(book.author || "Autor neuveden")}" class="winner-big-cover" data-cover-kind="saved" data-book-id="${escapeHtml(book.id || "")}" data-cover-title="${escapeHtml(book.title || "")}" data-cover-author="${escapeHtml(book.author || "")}" data-cover-isbn="${escapeHtml(book.isbn || "")}" onerror="handleCoverError(this)" />`
     : bookSvgPlaceholder;
 
   const genre = BOOK_GENRES.find(g => g.id === (book.genre || 'roman')) || BOOK_GENRES[0];
@@ -3979,7 +4147,9 @@ let openLibraryCoverQueue = Promise.resolve();
 
 function queueMissingBookCovers(books, afterPrepared, afterFound) {
   const freshEnough = book => Number(book.coverLookupCheckedAt || 0) > Date.now() - 30 * 24 * 60 * 60 * 1000;
-  const pending = books.filter(book => book && book.title && !getBookCoverSrc(book) && !freshEnough(book));
+  const needsCoverLookup = book => !book.cover || book.coverSource === "generated";
+  const canSearchByTitle = book => !normalizeIsbn(book.isbn || "") || book.coverSource === "generated";
+  const pending = books.filter(book => book && book.title && needsCoverLookup(book) && canSearchByTitle(book) && !freshEnough(book));
   if (!pending.length) return;
   pending.forEach(book => { book.coverLookupCheckedAt = Date.now(); });
   if (afterPrepared) afterPrepared(books);
@@ -4061,7 +4231,9 @@ function getBookCoverSrc(book, size = "M") {
   if (!book) return "";
   if (book.cover) return book.cover;
   const isbn = normalizeIsbn(book.isbn || "");
-  return isbn ? "https://covers.openlibrary.org/b/isbn/" + encodeURIComponent(isbn) + "-" + size + ".jpg?default=false" : "";
+  return isbn
+    ? "https://covers.openlibrary.org/b/isbn/" + encodeURIComponent(isbn) + "-" + size + ".jpg?default=false"
+    : generatedBookCoverDataUrl(book);
 }
 
 const STORAGE_KEY_OPENLIBRARY_COVERS = "knihovnicek_openlibrary_cover_cache";
@@ -4139,22 +4311,9 @@ function renderCurrentReadingBook() {
     '<svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="m14 5 5 5M4 20l4.2-.9L19 8.3a2.1 2.1 0 0 0-3-3L5.2 16.1 4 20Z"/></svg></button></div>' +
     '<h3 class="current-reading-title">' + escapeHtml(book.title) + '</h3><p class="current-reading-author">' + escapeHtml(book.author || "") + '</p>' +
     '<div class="reading-streak-badge"><svg class="svg-icon reading-flame-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 2.2c.7 3.7-1.2 5.1-2.3 7.1-.8-1.3-.7-2.6-.3-3.8C8 8 5.5 10.7 5.5 14.6a6.5 6.5 0 0 0 13 0c0-5-3.3-8.2-5-12.4Z"/><path fill="#f6d69a" d="M12.8 12.1c.1 1.8-1.8 2.4-2.1 4-.3 1.2.4 2.3 1.6 2.3 1.3 0 2.1-1 2-2.3-.1-1.5-.9-2.7-1.5-4Z"/></svg><strong>' + streak + '</strong><span>' + escapeHtml(t.reading_streak_suffix) + '</span></div></div>';
-  if (!getBookCoverSrc(book) && !book.coverLookupDone) {
-    book.coverLookupDone = true;
-    storeCurrentReadingBook(book);
-    findOpenLibraryCover(book).then(url => {
-      const latest = getCurrentReadingBook();
-      if (!latest || latest.id !== book.id || latest.cover) return;
-      if (!url) {
-        latest.coverLookupDone = false;
-        storeCurrentReadingBook(latest);
-        return;
-      }
-      latest.cover = url;
-      latest.coverSource = "openlibrary";
-      storeCurrentReadingBook(latest);
-      renderCurrentReadingBook();
-    });
+  const readingCover = card.querySelector("img.current-reading-cover");
+  if (readingCover && ((!book.cover && !normalizeIsbn(book.isbn || "")) || book.coverSource === "generated")) {
+    requestBookCoverUpgrade(book, readingCover, "current");
   }
 }
 
@@ -4306,7 +4465,7 @@ function renderCurrentReadingSuggestions(editions, query) {
     readingTitleSuggestions.map((book, index) => {
       const src = getBookCoverSrc(book);
       const cover = src
-        ? '<img class="reading-suggestion-cover" src="' + escapeHtml(src) + '" alt="" onerror="handleCoverError(this)" loading="lazy">'
+        ? '<img class="reading-suggestion-cover" src="' + escapeHtml(src) + '" alt="Obálka: ' + escapeHtml(book.title || query) + ' — ' + escapeHtml(book.author || "Autor neuveden") + '" data-cover-kind="suggestion" data-cover-title="' + escapeHtml(book.title || query) + '" data-cover-author="' + escapeHtml(book.author || "") + '" data-cover-isbn="' + escapeHtml(book.isbn || "") + '" onerror="handleCoverError(this)" loading="lazy">'
         : '<span class="reading-suggestion-cover suggestion-cover-placeholder"><svg class="svg-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M18 2H6c-1.1 0-2 .9-2 2v16h14V4zM7 5h4v7l-2-1-2 1z"/></svg></span>';
       return '<button type="button" class="reading-suggestion-option" role="option" aria-selected="false" onmousedown="event.preventDefault()" onclick="selectReadingBookSuggestion(' + index + ')">' +
         cover + '<span class="reading-suggestion-info"><strong>' + escapeHtml(book.title || query) + '</strong><small>' + escapeHtml(book.author || "") + '</small><small>' +

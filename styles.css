@@ -3216,3 +3216,10 @@ button > .svg-icon {
     transition: none !important;
   }
 }
+/* Keep generated cover images on a warm pastel backing while they load. */
+.book-cover,
+.preview-book-cover,
+.edition-cover-img,
+.current-reading-cover,
+.reading-suggestion-cover,
+.winner-big-cover { background-color: var(--cream-soft); }
