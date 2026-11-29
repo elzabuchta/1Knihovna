@@ -3055,3 +3055,25 @@ button > .svg-icon {
 .monthly-books-list.kb-grid .book-rating-summary .rating-not-yet {
   text-align: center;
 }
+
+/* Dark main-menu cards: one brighter teal surface with matching pastel icon and border colors. */
+:root[data-theme="dark"] .menu-buttons-stack > .chunky-btn.rect-btn {
+  color: #f1f6ef !important;
+  background: #496c63 !important;
+  border: 2px solid var(--menu-pastel) !important;
+  box-shadow: 0 5px 0 #2f4d45, 0 10px 22px rgba(0, 0, 0, .24) !important;
+}
+:root[data-theme="dark"] .menu-buttons-stack > .rect-btn:nth-child(1) { --menu-pastel: #a9d2e8; }
+:root[data-theme="dark"] .menu-buttons-stack > .rect-btn:nth-child(2) { --menu-pastel: #b6d79f; }
+:root[data-theme="dark"] .menu-buttons-stack > .rect-btn:nth-child(3) { --menu-pastel: #eed088; }
+:root[data-theme="dark"] .menu-buttons-stack > .rect-btn:nth-child(4) { --menu-pastel: #e7afc0; }
+:root[data-theme="dark"] .menu-buttons-stack > .rect-btn:nth-child(5) { --menu-pastel: #c2b2e1; }
+:root[data-theme="dark"] .menu-buttons-stack > .rect-btn .btn-icon {
+  color: var(--menu-pastel) !important;
+  background: rgba(238, 246, 236, .12) !important;
+}
+:root[data-theme="dark"] .menu-buttons-stack > .rect-btn .btn-text strong,
+:root[data-theme="dark"] .menu-buttons-stack > .rect-btn .btn-text small {
+  color: #f1f6ef !important;
+  opacity: 1;
+}
