@@ -4230,8 +4230,16 @@ function isDirectOpenLibraryIsbnCover(book) {
   return Boolean(book && /covers\.openlibrary\.org\/b\/isbn\//i.test(String(book.cover || "")));
 }
 
+function hasVerifiedBookCover(book) {
+  if (!book || !book.cover || book.coverSource === "generated" || isDirectOpenLibraryIsbnCover(book)) return false;
+  const cover = String(book.cover);
+  return Boolean(book.coverSource) ||
+    /covers\.openlibrary\.org\/b\/id\/\d+/i.test(cover) ||
+    /upload\.wikimedia\.org\//i.test(cover);
+}
+
 function needsGeneratedBookCover(book) {
-  return !book || !book.cover || book.coverSource === "generated" || isDirectOpenLibraryIsbnCover(book);
+  return !hasVerifiedBookCover(book);
 }
 
 function getBookCoverSrc(book) {
