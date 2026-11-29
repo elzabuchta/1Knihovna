@@ -1678,6 +1678,8 @@ function saveSelectedEdition(idx) {
 
   closeEditionsModal();
   openSpecificLibrary(targetLibId);
+  const savedCard = document.querySelector('#books-list [data-book-id="' + newEntry.id + '"]');
+  animateBookSaved(savedCard);
 }
 
 
@@ -2333,12 +2335,82 @@ function saveStoredBooks(books) {
   }
 }
 
+function getActionFeedbackMessage(key) {
+  const messages = {
+    cs: {
+      saved: "Uloženo",
+      favoriteAdded: "Přidáno do oblíbených",
+      favoriteRemoved: "Odebráno z oblíbených",
+      librariesUpdated: "Knihovny aktualizovány",
+      reviewSaved: "Hodnocení uloženo"
+    },
+    en: {
+      saved: "Saved",
+      favoriteAdded: "Added to favorites",
+      favoriteRemoved: "Removed from favorites",
+      librariesUpdated: "Libraries updated",
+      reviewSaved: "Review saved"
+    },
+    pl: {
+      saved: "Zapisano",
+      favoriteAdded: "Dodano do ulubionych",
+      favoriteRemoved: "Usunięto z ulubionych",
+      librariesUpdated: "Zaktualizowano biblioteki",
+      reviewSaved: "Zapisano ocenę"
+    }
+  };
+  const lang = getCurrentLang();
+  return (messages[lang] || messages.cs)[key] || messages.cs.saved;
+}
+
+function showActionFeedback(key) {
+  if (!document.body) return;
+
+  let region = document.getElementById("app-feedback-region");
+  if (!region) {
+    region = document.createElement("div");
+    region.id = "app-feedback-region";
+    region.setAttribute("role", "status");
+    region.setAttribute("aria-live", "polite");
+    region.setAttribute("aria-atomic", "true");
+    document.body.appendChild(region);
+  }
+
+  const toast = document.createElement("div");
+  toast.className = "app-feedback-toast";
+  const mark = document.createElement("span");
+  mark.className = "app-feedback-mark";
+  mark.setAttribute("aria-hidden", "true");
+  mark.innerHTML = '<svg class="svg-icon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" d="m5 12 4 4L19 6"/></svg>';
+  const label = document.createElement("span");
+  label.textContent = getActionFeedbackMessage(key);
+  toast.append(mark, label);
+  region.replaceChildren(toast);
+
+  window.setTimeout(() => {
+    if (!toast.isConnected) return;
+    toast.classList.add("is-leaving");
+    window.setTimeout(() => toast.remove(), 220);
+  }, 1900);
+}
+
 function animateBookSaved(element) {
+  showActionFeedback("saved");
   if (!element) return;
+
   element.classList.remove("book-save-impact");
+  element.querySelector(".book-save-confirmation")?.remove();
   void element.offsetWidth;
   element.classList.add("book-save-impact");
-  window.setTimeout(() => element.classList.remove("book-save-impact"), 760);
+
+  const confirmation = document.createElement("span");
+  confirmation.className = "book-save-confirmation";
+  confirmation.setAttribute("aria-hidden", "true");
+  confirmation.innerHTML = '<svg class="svg-icon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" d="m5 12 4 4L19 6"/></svg><span>' + getActionFeedbackMessage("saved") + '</span>';
+  element.appendChild(confirmation);
+
+  window.setTimeout(() => element.classList.remove("book-save-impact"), 820);
+  window.setTimeout(() => confirmation.remove(), 1750);
 }
 
 function saveCurrentBook(isDuplicateAllowed = false) {
@@ -2383,6 +2455,7 @@ function toggleBookFavorite(bookId, event) {
   if (!book) return;
 
   book.isFavorite = !book.isFavorite;
+  const isFavorite = book.isFavorite;
 
   if (!Array.isArray(book.libraryIds)) {
     book.libraryIds = [book.libraryId || DEFAULT_LIBRARY_ID];
@@ -2396,6 +2469,16 @@ function toggleBookFavorite(bookId, event) {
 
   saveStoredBooks(books);
   renderLibrary();
+
+  const favoriteCard = document.querySelector('#books-list [data-book-id="' + bookId + '"]');
+  const favoriteButton = favoriteCard && favoriteCard.querySelector(".fav-heart-btn");
+  if (favoriteButton) {
+    favoriteButton.classList.remove("favorite-pop");
+    void favoriteButton.offsetWidth;
+    favoriteButton.classList.add("favorite-pop");
+    window.setTimeout(() => favoriteButton.classList.remove("favorite-pop"), 520);
+  }
+  showActionFeedback(isFavorite ? "favoriteAdded" : "favoriteRemoved");
 }
 
 let activeManagingBookId = null;
@@ -2474,6 +2557,7 @@ function saveBookLibrariesSelection() {
   saveStoredBooks(books);
   closeManageLibrariesModal();
   renderLibrary();
+  showActionFeedback("librariesUpdated");
 }
 
 function deleteBookById(bookId) {
@@ -2871,6 +2955,7 @@ function saveReview(bookId, stars, comment) {
 
   try {
     localStorage.setItem(STORAGE_KEY_REVIEWS, JSON.stringify(reviewsMap));
+    showActionFeedback("reviewSaved");
   } catch (e) {
     console.error("Error saving review:", e);
   }

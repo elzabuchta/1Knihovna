@@ -3077,3 +3077,142 @@ button > .svg-icon {
   color: #f1f6ef !important;
   opacity: 1;
 }
+
+/* Friendly interaction feedback: saved books, favorites, and app cards. */
+@keyframes book-save-highlight {
+  0% { background-color: rgba(173, 222, 181, .55); box-shadow: 0 0 0 5px rgba(111, 177, 126, .22), 0 14px 28px rgba(49, 94, 59, .18); }
+  100% { background-color: var(--bg-card); box-shadow: var(--shadow-chunky); }
+}
+.book-save-impact {
+  position: relative;
+  z-index: 1;
+  animation: book-save-impact .62s cubic-bezier(.36,.07,.19,.97) both, book-save-highlight .82s ease-out both;
+  outline: 3px solid rgba(112, 178, 126, .64);
+  outline-offset: 2px;
+}
+.book-save-confirmation {
+  position: absolute;
+  z-index: 5;
+  top: 9px;
+  right: 9px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  color: #386c47;
+  background: #e8f5e8;
+  border: 1px solid #9bc8a1;
+  border-radius: 999px;
+  box-shadow: 0 5px 14px rgba(42, 92, 51, .2);
+  font-size: 12px;
+  font-weight: 800;
+  animation: feedback-pop-in .34s cubic-bezier(.2,.8,.2,1.25) both;
+}
+.book-save-confirmation .svg-icon { width: 16px; height: 16px; }
+:root[data-theme="dark"] .book-save-impact {
+  outline-color: rgba(166, 222, 185, .75);
+}
+:root[data-theme="dark"] .book-save-confirmation {
+  color: #e0f4e3;
+  background: #315540;
+  border-color: #86b994;
+}
+#app-feedback-region {
+  position: fixed;
+  z-index: 20000;
+  top: calc(12px + env(safe-area-inset-top, 0px));
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  padding: 0 14px;
+  pointer-events: none;
+}
+.app-feedback-toast {
+  display: inline-flex;
+  max-width: min(360px, calc(100vw - 28px));
+  align-items: center;
+  gap: 10px;
+  padding: 10px 15px 10px 10px;
+  color: var(--text-main);
+  background: var(--bg-card);
+  border: 1px solid rgba(115, 170, 126, .52);
+  border-radius: 999px;
+  box-shadow: 0 10px 28px rgba(26, 51, 32, .2);
+  font-size: 13px;
+  font-weight: 800;
+  animation: feedback-pop-in .28s cubic-bezier(.2,.8,.2,1.25) both;
+}
+.app-feedback-mark {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  color: #438257;
+  background: #dff0df;
+  border-radius: 50%;
+}
+.app-feedback-mark .svg-icon { width: 18px; height: 18px; }
+.app-feedback-toast.is-leaving { animation: feedback-pop-out .2s ease-in both; }
+:root[data-theme="dark"] .app-feedback-toast {
+  color: #f0f5ed;
+  background: #30443b;
+  border-color: #91c69d;
+}
+:root[data-theme="dark"] .app-feedback-mark {
+  color: #d7f0dc;
+  background: #426c50;
+}
+@keyframes feedback-pop-in {
+  from { opacity: 0; transform: translateY(-10px) scale(.9); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes feedback-pop-out {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(-8px) scale(.96); }
+}
+@keyframes favorite-pop {
+  0% { transform: scale(.72) rotate(-10deg); }
+  65% { transform: scale(1.24) rotate(7deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+.favorite-pop .svg-icon { animation: favorite-pop .42s cubic-bezier(.2,.8,.2,1.25) both; }
+.book-card, .monthly-book-card, .library-card-item, .account-item, .review-item {
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.chunky-btn .svg-icon, .btn-icon .svg-icon, .book-actions-col button .svg-icon {
+  transition: transform .18s ease;
+}
+@media (hover: hover) {
+  .book-card:hover, .monthly-book-card:hover, .library-card-item:hover, .account-item:hover, .review-item:hover {
+    transform: translateY(-2px);
+  }
+  .chunky-btn:hover .svg-icon, .book-actions-col button:hover .svg-icon {
+    transform: scale(1.08);
+  }
+}
+.book-card:active, .monthly-book-card:active, .library-card-item:active, .account-item:active {
+  transform: scale(.99);
+}
+.screen-main-menu.active .menu-buttons-stack > .rect-btn {
+  animation: fadeIn .3s ease-out both;
+}
+.screen-main-menu.active .menu-buttons-stack > .rect-btn:nth-child(2) { animation-delay: .035s; }
+.screen-main-menu.active .menu-buttons-stack > .rect-btn:nth-child(3) { animation-delay: .07s; }
+.screen-main-menu.active .menu-buttons-stack > .rect-btn:nth-child(4) { animation-delay: .105s; }
+.screen-main-menu.active .menu-buttons-stack > .rect-btn:nth-child(5) { animation-delay: .14s; }
+@media (prefers-reduced-motion: reduce) {
+  .book-save-impact,
+  .book-save-confirmation,
+  .app-feedback-toast,
+  .app-feedback-toast.is-leaving,
+  .favorite-pop .svg-icon,
+  .screen-main-menu.active .menu-buttons-stack > .rect-btn {
+    animation: none !important;
+  }
+  .book-card, .monthly-book-card, .library-card-item, .account-item, .review-item,
+  .chunky-btn .svg-icon, .btn-icon .svg-icon, .book-actions-col button .svg-icon {
+    transition: none !important;
+  }
+}
