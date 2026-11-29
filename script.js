@@ -1072,9 +1072,7 @@ function getIsbnScannerFormats() {
 
 function makeIsbnScanner() {
   const formats = getIsbnScannerFormats();
-  const config = {
-    experimentalFeatures: { useBarCodeDetectorIfSupported: true }
-  };
+  const config = { useBarCodeDetectorIfSupported: true };
   if (formats.length) config.formatsToSupport = formats;
   return new Html5Qrcode("reader", config);
 }
