@@ -1643,7 +1643,7 @@ function showEditionsResultModal(editions) {
   listElem.querySelectorAll(".edition-cover-img").forEach(image => {
     const index = Number(image.dataset.coverEditionIndex);
     const edition = currentFoundEditions[index];
-    if (edition && ((!edition.cover && !normalizeIsbn(edition.isbn || "")) || edition.coverSource === "generated")) {
+    if (edition && needsGeneratedBookCover(edition)) {
       requestBookCoverUpgrade(edition, image, "edition", index);
     }
   });
@@ -2029,7 +2029,7 @@ function showBookResultModal(book) {
     `;
   }
 
-  if ((!book.cover && !normalizeIsbn(book.isbn || "")) || book.coverSource === "generated") {
+  if (needsGeneratedBookCover(book)) {
     requestBookCoverUpgrade(book, detailsElem.querySelector(".preview-book-cover"), "pending");
   }
   modal.classList.remove('hidden');
@@ -3402,15 +3402,12 @@ function handleCoverError(imgElement) {
 }
 
 function requestBookCoverUpgrade(book, imgElement, kind, bookId) {
-  if (!book || !book.title) return;
-  if (book.cover && book.coverSource !== "generated") return;
+  if (!book || !book.title || !needsGeneratedBookCover(book)) return;
   if (Number(book.coverLookupCheckedAt || 0) > Date.now() - 30 * 24 * 60 * 60 * 1000) return;
 
   book.coverLookupCheckedAt = Date.now();
-  if (!book.cover || book.coverSource === "generated") {
-    book.cover = generatedBookCoverDataUrl(book);
-    book.coverSource = "generated";
-  }
+  book.cover = generatedBookCoverDataUrl(book);
+  book.coverSource = "generated";
   const fallback = book.cover;
   persistResolvedBookCover(kind, bookId, fallback, "generated", book);
   if (imgElement && imgElement.isConnected) {
@@ -4147,11 +4144,13 @@ let openLibraryCoverQueue = Promise.resolve();
 
 function queueMissingBookCovers(books, afterPrepared, afterFound) {
   const freshEnough = book => Number(book.coverLookupCheckedAt || 0) > Date.now() - 30 * 24 * 60 * 60 * 1000;
-  const needsCoverLookup = book => !book.cover || book.coverSource === "generated";
-  const canSearchByTitle = book => !normalizeIsbn(book.isbn || "") || book.coverSource === "generated";
-  const pending = books.filter(book => book && book.title && needsCoverLookup(book) && canSearchByTitle(book) && !freshEnough(book));
+  const pending = books.filter(book => book && book.title && needsGeneratedBookCover(book) && !freshEnough(book));
   if (!pending.length) return;
-  pending.forEach(book => { book.coverLookupCheckedAt = Date.now(); });
+  pending.forEach(book => {
+    book.coverLookupCheckedAt = Date.now();
+    book.cover = generatedBookCoverDataUrl(book);
+    book.coverSource = "generated";
+  });
   if (afterPrepared) afterPrepared(books);
   pending.forEach(book => {
     openLibraryCoverQueue = openLibraryCoverQueue.then(async () => {
@@ -4227,13 +4226,17 @@ function storeCurrentReadingBook(book) {
   }
 }
 
-function getBookCoverSrc(book, size = "M") {
+function isDirectOpenLibraryIsbnCover(book) {
+  return Boolean(book && /covers\.openlibrary\.org\/b\/isbn\//i.test(String(book.cover || "")));
+}
+
+function needsGeneratedBookCover(book) {
+  return !book || !book.cover || book.coverSource === "generated" || isDirectOpenLibraryIsbnCover(book);
+}
+
+function getBookCoverSrc(book) {
   if (!book) return "";
-  if (book.cover) return book.cover;
-  const isbn = normalizeIsbn(book.isbn || "");
-  return isbn
-    ? "https://covers.openlibrary.org/b/isbn/" + encodeURIComponent(isbn) + "-" + size + ".jpg?default=false"
-    : generatedBookCoverDataUrl(book);
+  return needsGeneratedBookCover(book) ? generatedBookCoverDataUrl(book) : book.cover;
 }
 
 const STORAGE_KEY_OPENLIBRARY_COVERS = "knihovnicek_openlibrary_cover_cache";
@@ -4274,9 +4277,7 @@ async function searchOpenLibraryCoverByTitle(title, author = "") {
 }
 
 async function findOpenLibraryCover(book) {
-  if (book.cover) return book.cover;
-  const isbn = normalizeIsbn(book.isbn || "");
-  if (isbn) return "https://covers.openlibrary.org/b/isbn/" + encodeURIComponent(isbn) + "-M.jpg?default=false";
+  if (book.cover && !needsGeneratedBookCover(book)) return book.cover;
   return searchOpenLibraryCoverByTitle(book.title, book.author);
 }
 
@@ -4312,7 +4313,7 @@ function renderCurrentReadingBook() {
     '<h3 class="current-reading-title">' + escapeHtml(book.title) + '</h3><p class="current-reading-author">' + escapeHtml(book.author || "") + '</p>' +
     '<div class="reading-streak-badge"><svg class="svg-icon reading-flame-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 2.2c.7 3.7-1.2 5.1-2.3 7.1-.8-1.3-.7-2.6-.3-3.8C8 8 5.5 10.7 5.5 14.6a6.5 6.5 0 0 0 13 0c0-5-3.3-8.2-5-12.4Z"/><path fill="#f6d69a" d="M12.8 12.1c.1 1.8-1.8 2.4-2.1 4-.3 1.2.4 2.3 1.6 2.3 1.3 0 2.1-1 2-2.3-.1-1.5-.9-2.7-1.5-4Z"/></svg><strong>' + streak + '</strong><span>' + escapeHtml(t.reading_streak_suffix) + '</span></div></div>';
   const readingCover = card.querySelector("img.current-reading-cover");
-  if (readingCover && ((!book.cover && !normalizeIsbn(book.isbn || "")) || book.coverSource === "generated")) {
+  if (readingCover && needsGeneratedBookCover(book)) {
     requestBookCoverUpgrade(book, readingCover, "current");
   }
 }
@@ -4375,9 +4376,9 @@ function saveCurrentReadingBook(event) {
     lastPromptDate: sameBook ? (previous.lastPromptDate || "") : "",
     createdAt: sameBook ? previous.createdAt : new Date().toISOString()
   };
-  if (isbn && !next.cover) {
-    next.cover = "https://covers.openlibrary.org/b/isbn/" + encodeURIComponent(isbn) + "-M.jpg?default=false";
-    next.coverSource = "openlibrary";
+  if (needsGeneratedBookCover(next)) {
+    next.cover = generatedBookCoverDataUrl(next);
+    next.coverSource = "generated";
   }
   storeCurrentReadingBook(next);
   readingSelectedEdition = null;
