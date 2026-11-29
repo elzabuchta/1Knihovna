@@ -1066,15 +1066,14 @@ function stopScannerAndGoHome() {
 
 function getIsbnScannerFormats() {
   if (typeof Html5QrcodeSupportedFormats === "undefined") return [];
-  const formats = Html5QrcodeSupportedFormats;
-  return ["EAN_13", "EAN_8", "UPC_A", "UPC_E", "CODE_128", "QR_CODE"]
-    .map(name => formats[name])
-    .filter(value => Number.isInteger(value));
+  const ean13 = Html5QrcodeSupportedFormats.EAN_13;
+  return Number.isInteger(ean13) ? [ean13] : [];
 }
 
 function makeIsbnScanner() {
   const formats = getIsbnScannerFormats();
-  const config = formats.length ? { formatsToSupport: formats } : {};
+  const config = { useBarCodeDetectorIfSupported: true };
+  if (formats.length) config.formatsToSupport = formats;
   return new Html5Qrcode("reader", config);
 }
 
@@ -1092,10 +1091,10 @@ function getIsbnScannerConfig() {
   const viewportWidth = Math.max(240, Math.floor(document.getElementById("reader")?.clientWidth || 360));
   const viewportHeight = Math.max(180, Math.floor(document.getElementById("reader")?.clientHeight || 270));
   return {
-    fps: 10,
+    fps: 15,
     qrbox: (width, height) => ({
-      width: Math.max(220, Math.min(width - 16, 480)),
-      height: Math.max(72, Math.min(Math.floor(height * 0.48), 132))
+      width: Math.max(1, Math.min(Math.floor(width - 16), Math.floor(width * 0.92))),
+      height: Math.max(1, Math.min(Math.floor(height - 16), Math.floor(height * 0.34)))
     }),
     aspectRatio: Math.min(1.6, viewportWidth / viewportHeight)
   };
@@ -1209,7 +1208,7 @@ async function startCameraScanner() {
 
   try {
     await html5QrCode.start(
-      { facingMode: { ideal: "environment" } },
+      { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } },
       config,
       onBarcodeScanned,
       onBarcodeScanError
@@ -1684,6 +1683,44 @@ function saveSelectedEdition(idx) {
 
 // --- BOOK LOOKUP ENGINE ---
 
+function findFastIsbnMatch(isbn, settleWindowMs = 350, maxWaitMs = 6000) {
+  const lookups = [
+    fetchBookFromGoogleBooks(isbn),
+    fetchBookFromOpenLibrary(isbn),
+    fetchBookFromKnihovnyCz(isbn)
+  ];
+
+  return new Promise(resolve => {
+    const matches = [];
+    let settled = 0;
+    let finished = false;
+    let settleTimer = null;
+    const deadlineTimer = window.setTimeout(finish, maxWaitMs);
+
+    function finish() {
+      if (finished) return;
+      finished = true;
+      window.clearTimeout(deadlineTimer);
+      if (settleTimer) window.clearTimeout(settleTimer);
+      resolve(matches.reduce((best, candidate) => mergeBookData(best, candidate), null));
+    }
+
+    lookups.forEach(lookup => {
+      Promise.resolve(lookup).then(book => {
+        settled += 1;
+        if (book && book.title) {
+          matches.push(book);
+          if (!settleTimer) settleTimer = window.setTimeout(finish, settleWindowMs);
+        }
+        if (settled === lookups.length) finish();
+      }).catch(() => {
+        settled += 1;
+        if (settled === lookups.length) finish();
+      });
+    });
+  });
+}
+
 async function processIsbnSearch(isbn) {
   if (isbnSearchInProgress) return;
   const cleanIsbn = normalizeIsbn(isbn);
@@ -1701,15 +1738,7 @@ async function processIsbnSearch(isbn) {
   showLoadingModal(t.loading_text);
 
   try {
-    let book = await fetchBookFromKnihovnyCz(cleanIsbn);
-    if (!book || !book.title) {
-      const [googleBook, openLibBook] = await Promise.all([
-        fetchBookFromGoogleBooks(cleanIsbn),
-        fetchBookFromOpenLibrary(cleanIsbn)
-      ]);
-      if (googleBook && googleBook.title) book = mergeBookData(book, googleBook);
-      if (openLibBook && openLibBook.title) book = mergeBookData(book, openLibBook);
-    }
+    const book = await findFastIsbnMatch(cleanIsbn);
 
     if (book && book.title) {
       currentScannedBook = book;
@@ -1760,7 +1789,7 @@ async function fetchBookFromKnihovnyCz(inputIsbn) {
   }
 
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 8000);
+  const timeoutId = setTimeout(() => controller.abort(), 6000);
 
   try {
     const url = 'https://www.knihovny.cz/api/v1/search?' + params.toString();
@@ -1824,7 +1853,7 @@ async function fetchBookFromKnihovnyCz(inputIsbn) {
   return null;
 }
 
-async function fetchJsonWithTimeout(url, timeoutMs = 9000) {
+async function fetchJsonWithTimeout(url, timeoutMs = 6000) {
   const controller = new AbortController();
   const timeoutId = window.setTimeout(() => controller.abort(), timeoutMs);
   try {
